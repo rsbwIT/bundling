@@ -205,7 +205,7 @@ class JMBpjsController extends Controller
         ->select(
             DB::raw("CASE WHEN rawat_jl_dr.kd_jenis_prw = 'HD02-BPJ' THEN 'D0000033' WHEN rawat_jl_dr.kd_jenis_prw = 'HD04-BPJ' THEN 'D0000115' ELSE TRIM(rawat_jl_dr.kd_dokter) END as kd_dokter"),
             DB::raw("CASE WHEN rawat_jl_dr.kd_jenis_prw = 'HD02-BPJ' THEN 'Andi Nurlela Wulandari, dr' WHEN rawat_jl_dr.kd_jenis_prw = 'HD04-BPJ' THEN 'Chairil Makky, dr, Sp.PD,FINASIM' ELSE dokter.nm_dokter END as nm_dokter"),
-            DB::raw("SUM(CASE WHEN rawat_jl_dr.kd_dokter IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%USG Kebidanan%' AND jns_perawatan.nm_perawatan NOT LIKE '%(RSBW)%' THEN (CASE WHEN rawat_jl_dr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) ELSE rawat_jl_dr.tarif_tindakandr END) * 0.5 WHEN rawat_jl_dr.kd_dokter IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%Ultrasonografi (USG)%' THEN 45000 ELSE (CASE WHEN rawat_jl_dr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) ELSE rawat_jl_dr.tarif_tindakandr END) END) as total_ralan")
+            DB::raw("SUM(CASE WHEN rawat_jl_dr.kd_dokter IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%USG Kebidanan%' AND jns_perawatan.nm_perawatan NOT LIKE '%(RSBW)%' THEN (CASE WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Spesialis%' AND jns_perawatan.nm_perawatan LIKE '%Diskon 50%' THEN LEAST(CASE WHEN rawat_jl_dr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END, 50000) WHEN rawat_jl_dr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END) * 0.5 WHEN rawat_jl_dr.kd_dokter IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%Ultrasonografi (USG)%' THEN 45000 ELSE (CASE WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Spesialis%' AND jns_perawatan.nm_perawatan LIKE '%Diskon 50%' THEN LEAST(CASE WHEN rawat_jl_dr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END, 50000) WHEN rawat_jl_dr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END) END) as total_ralan")
         )
         ->join('reg_periksa','reg_periksa.no_rkm_medis','=','pasien.no_rkm_medis')
         ->join('rawat_jl_dr','reg_periksa.no_rawat','=','rawat_jl_dr.no_rawat')
@@ -262,7 +262,7 @@ class JMBpjsController extends Controller
         ->select(
             DB::raw("CASE WHEN rawat_jl_drpr.kd_jenis_prw = 'HD02-BPJ' THEN 'D0000033' WHEN rawat_jl_drpr.kd_jenis_prw = 'HD04-BPJ' THEN 'D0000115' ELSE TRIM(rawat_jl_drpr.kd_dokter) END as kd_dokter"),
             DB::raw("CASE WHEN rawat_jl_drpr.kd_jenis_prw = 'HD02-BPJ' THEN 'Andi Nurlela Wulandari, dr' WHEN rawat_jl_drpr.kd_jenis_prw = 'HD04-BPJ' THEN 'Chairil Makky, dr, Sp.PD,FINASIM' ELSE dokter.nm_dokter END as nm_dokter"),
-            DB::raw("SUM(CASE WHEN rawat_jl_drpr.kd_dokter IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%USG Kebidanan%' AND jns_perawatan.nm_perawatan NOT LIKE '%(RSBW)%' THEN (CASE WHEN rawat_jl_drpr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) ELSE rawat_jl_drpr.tarif_tindakandr END) * 0.5 WHEN rawat_jl_drpr.kd_dokter IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%Ultrasonografi (USG)%' THEN 45000 ELSE (CASE WHEN rawat_jl_drpr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) ELSE rawat_jl_drpr.tarif_tindakandr END) END) as total_ralan")
+            DB::raw("SUM(CASE WHEN rawat_jl_drpr.kd_dokter IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%USG Kebidanan%' AND jns_perawatan.nm_perawatan NOT LIKE '%(RSBW)%' THEN (CASE WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Spesialis%' AND jns_perawatan.nm_perawatan LIKE '%Diskon 50%' THEN LEAST(CASE WHEN rawat_jl_drpr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') THEN jns_perawatan.tarif_tindakandr ELSE rawat_jl_drpr.tarif_tindakandr END, 50000) WHEN rawat_jl_drpr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) ELSE rawat_jl_drpr.tarif_tindakandr END) * 0.5 WHEN rawat_jl_drpr.kd_dokter IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%Ultrasonografi (USG)%' THEN 45000 ELSE (CASE WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Spesialis%' AND jns_perawatan.nm_perawatan LIKE '%Diskon 50%' THEN LEAST(CASE WHEN rawat_jl_drpr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') THEN jns_perawatan.tarif_tindakandr ELSE rawat_jl_drpr.tarif_tindakandr END, 50000) WHEN rawat_jl_drpr.kd_jenis_prw IN ('RJBP0053', 'RJBP0056', 'HD02-BPJ', 'RJBP0043', 'RJBP0055', 'RJBP0054', 'RJBP0030', 'RJBP0073', 'IGDBP0014', 'RJBP0072') OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) ELSE rawat_jl_drpr.tarif_tindakandr END) END) as total_ralan")
         )
         ->join('reg_periksa','reg_periksa.no_rkm_medis','=','pasien.no_rkm_medis')
         ->join('rawat_jl_drpr','reg_periksa.no_rawat','=','rawat_jl_drpr.no_rawat')
@@ -552,7 +552,7 @@ class JMBpjsController extends Controller
                 DB::raw("CASE WHEN rawat_jl_dr.kd_jenis_prw = 'HD02-BPJ' THEN 'Andi Nurlela Wulandari, dr' WHEN rawat_jl_dr.kd_jenis_prw = 'HD04-BPJ' THEN 'Chairil Makky, dr, Sp.PD,FINASIM' ELSE dokter.nm_dokter END as nm_dokter"),
                 'jns_perawatan.nm_perawatan',
                 DB::raw("CASE WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga IGD Rawat Jalan%' THEN 50000 ELSE jns_perawatan.tarif_tindakandr END as tarif_master"),
-                DB::raw("CASE WHEN rawat_jl_dr.kd_dokter = 'D0000110' AND (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') THEN (CASE WHEN rawat_jl_dr.kso > 0 THEN rawat_jl_dr.kso ELSE rawat_jl_dr.tarif_tindakandr END) ELSE rawat_jl_dr.tarif_tindakandr END as tarif_transaksi"),
+                DB::raw("CASE WHEN rawat_jl_dr.kd_dokter = 'D0000110' AND (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') THEN (CASE WHEN rawat_jl_dr.kso > 0 THEN rawat_jl_dr.kso WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END) WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END as tarif_transaksi"),
                 'rawat_jl_dr.tgl_perawatan',
                 'rawat_jl_dr.jam_rawat',
                 'penjab.png_jawab as png_jawab'
@@ -711,6 +711,19 @@ class JMBpjsController extends Controller
                     }
                 }
             }
+
+            // Dokter spesialis yang melakukan tindakan besar ICU (Pasang CVC) tidak ikut membagi/mengambil pool Visite 9%
+            if (!empty($noRawats)) {
+                $cvcDocs = DB::table('rawat_inap_dr')
+                    ->join('jns_perawatan_inap', 'rawat_inap_dr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
+                    ->whereIn('rawat_inap_dr.no_rawat', $noRawats)
+                    ->where('jns_perawatan_inap.nm_perawatan', 'like', '%Pasang CVC%')
+                    ->select('rawat_inap_dr.no_rawat', 'rawat_inap_dr.kd_dokter')
+                    ->get();
+                foreach ($cvcDocs as $cvc) {
+                    $surgeryDoctors[$cvc->no_rawat][trim($cvc->kd_dokter)] = true;
+                }
+            }
             
             $visitsDr = DB::table('rawat_inap_dr')
                 ->join('dokter', 'rawat_inap_dr.kd_dokter', '=', 'dokter.kd_dokter')
@@ -820,6 +833,14 @@ class JMBpjsController extends Controller
             $jagaIgdProcessed = [];
             $intubasiProcessed = [];
             $internalProcessed = [];
+
+            // Pre-scan no_rawat yang sudah punya tindakan Jasa Periksa Dokter Jaga
+            $hasJagaIgdNoRawat = [];
+            foreach ($rawDetails as $r) {
+                if (stripos($r->nm_perawatan ?? '', 'Jasa Periksa Dokter Jaga') !== false) {
+                    $hasJagaIgdNoRawat[$r->no_rawat] = true;
+                }
+            }
 
             // Pre-scan: deteksi real doctor untuk Visite HD dan Dokter Umum HD dari DB
             // untuk memvalidasi hardcode mapping query
@@ -944,6 +965,18 @@ class JMBpjsController extends Controller
                     }
                 }
 
+                // Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan salah input di pasien Ranap:
+                // Jika sudah ada Jasa Periksa Dokter Jaga (Ranap) => 0; jika belum ada => dapat 50.000 (1x per no_rawat)
+                $isJasaPeriksaUmumRj = stripos($item->nm_perawatan, 'Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan') !== false;
+                if ($isJasaPeriksaUmumRj && ($item->status_lanjut ?? $item->status ?? 'Ranap') === 'Ranap') {
+                    if ($isSp || isset($hasJagaIgdNoRawat[$item->no_rawat]) || isset($jagaIgdProcessed[$item->no_rawat])) {
+                        $calculatedTariff = 0;
+                    } else {
+                        $jagaIgdProcessed[$item->no_rawat] = true;
+                        $calculatedTariff = 50000;
+                    }
+                }
+
                 if (stripos($item->nm_perawatan, 'HISTOPATOLOGIK') !== false && stripos($item->nm_perawatan, 'Jaringan operasi ukuran > 3 cm') !== false) {
                     $calculatedTariff = 180000;
                 } elseif (stripos($item->nm_perawatan, 'HISTOPATOLOGIK') !== false && stripos($item->nm_perawatan, 'Jaringan biopsi') !== false) {
@@ -970,6 +1003,12 @@ class JMBpjsController extends Controller
 
                 // NGT (Dokter Spesialis) salah input oleh Dokter Umum => max 65.000
                 $calculatedTariff = $this->capNgtSpesialisDokterUmum($item->nm_perawatan, $item->kd_dokter ?? null, $calculatedTariff);
+
+                // Jasa Periksa Dokter Spesialis (Diskon 50%) => max 50.000
+                $calculatedTariff = $this->capJasaPeriksaSpDiskon50($item->nm_perawatan, $calculatedTariff);
+
+                // On Call Service (BPJS non-COB) & On Call Service R. ICU => max 15.000
+                $calculatedTariff = $this->capOnCallServiceIcu($item->nm_perawatan, $calculatedTariff, $item->png_jawab ?? null);
 
                 $itemStatus = $item->status_lanjut ?? $item->status ?? 'Ranap';
                 if (!empty($item->is_duplicate_punksi)) {
@@ -1082,7 +1121,7 @@ class JMBpjsController extends Controller
                 CASE 
                     WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN
                         CASE 
-                            WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 1' THEN 5580000
+                            WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) IN ('Kelas 1', 'Kelas Utama', 'Kelas VIP', 'Kelas VVIP') THEN 5580000
                             WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 2' THEN 4700000
                             ELSE 3750000
                         END
@@ -1121,6 +1160,7 @@ class JMBpjsController extends Controller
         ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
         ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
         ->where('operasi.status', '!=', 'Ralan')
+        ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
         ->where(function ($query) use ($kdDokter) {
             if ($kdDokter) {
                 $query->whereIn('operasi.operator1', $kdDokter);
@@ -1151,8 +1191,8 @@ class JMBpjsController extends Controller
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN 3750000
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan' OR reg_periksa.status_lanjut = 'Ralan')) THEN 1000000
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan' OR reg_periksa.status_lanjut = 'Ralan')) THEN 135000
-                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi%' THEN CASE WHEN operasi.biayaoperator1 > 0 THEN operasi.biayaoperator1 ELSE 135000 END
-                        ELSE operasi.biayaoperator1
+                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi%' THEN CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 WHEN operasi.biayaoperator1 > 0 THEN operasi.biayaoperator1 ELSE 135000 END
+                        ELSE CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 ELSE operasi.biayaoperator1 END
                     END / GREATEST((SELECT COUNT(op3.operator1) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.operator1 <> '-'), 1), 2)) as total_ralan")
         )
         ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -1204,7 +1244,7 @@ class JMBpjsController extends Controller
                 CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN
                             (CASE 
-                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 1' THEN 5580000
+                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) IN ('Kelas 1', 'Kelas Utama', 'Kelas VIP', 'Kelas VVIP') THEN 5580000
                                 WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 2' THEN 4700000
                                 ELSE 3750000
                             END) * 0.35
@@ -1240,6 +1280,9 @@ class JMBpjsController extends Controller
                 ->where('piutang_pasien.status', 'Lunas');
         })
         ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+        ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+        ->where('operasi.status', '!=', 'Ralan')
+        ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
         ->where(function ($query) use ($kdDokter) {
             if ($kdDokter) {
                 $query->whereIn('operasi.dokter_anestesi', $kdDokter);
@@ -1268,7 +1311,7 @@ class JMBpjsController extends Controller
             DB::raw("SUM(ROUND(
                 CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN 3750000 * 0.35
-                        ELSE CASE WHEN operasi.biayadokter_anestesi > 0 THEN operasi.biayadokter_anestesi ELSE operasi.biayaoperator1 * 0.35 END
+                        ELSE CASE WHEN paket_operasi.dokter_anestesi > 0 THEN paket_operasi.dokter_anestesi WHEN operasi.biayadokter_anestesi > 0 THEN operasi.biayadokter_anestesi ELSE (CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 ELSE operasi.biayaoperator1 END) * 0.35 END
                     END / GREATEST((SELECT COUNT(op3.dokter_anestesi) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_anestesi <> '-'), 1), 2)) as total_ralan")
         )
         ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -1354,6 +1397,9 @@ class JMBpjsController extends Controller
                 ->where('piutang_pasien.status', 'Lunas');
         })
         ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+        ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+        ->where('operasi.status', '!=', 'Ralan')
+        ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
         ->where(function ($query) use ($kdDokter, $rawDokterAnakFallback) {
             if ($kdDokter) $query->whereIn(DB::raw($rawDokterAnakFallback), $kdDokter);
         })
@@ -1377,7 +1423,7 @@ class JMBpjsController extends Controller
         ->select(
             'operasi.dokter_anak as kd_dokter',
             'dokter.nm_dokter',
-            DB::raw("SUM(paket_operasi.dokter_anak / GREATEST((SELECT COUNT(op3.dokter_anak) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_anak <> '-'), 1)) as total_ralan")
+            DB::raw("SUM((CASE WHEN paket_operasi.dokter_anak > 0 THEN paket_operasi.dokter_anak ELSE operasi.biayadokter_anak END) / GREATEST((SELECT COUNT(op3.dokter_anak) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_anak <> '-'), 1)) as total_ralan")
         )
         ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
         ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
@@ -1397,7 +1443,7 @@ class JMBpjsController extends Controller
                 ->whereColumn('piutang_pasien.no_rawat', 'reg_periksa.no_rawat')
                 ->where('piutang_pasien.status', 'Lunas');
         })
-        ->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+        ->where(function($q) { $q->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])->orWhere('paket_operasi.nm_perawatan', 'like', '%(rj)%')->orWhere('operasi.status', 'Ralan')->orWhere('reg_periksa.status_lanjut', 'Ralan'); })
         ->where(function ($query) use ($kdDokter, $rawDokterAnakFallback) {
             if ($kdDokter) $query->whereIn(DB::raw($rawDokterAnakFallback), $kdDokter);
         })
@@ -1431,6 +1477,7 @@ class JMBpjsController extends Controller
         )
         ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
         ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
+        ->join('paket_operasi', 'operasi.kode_paket', '=', 'paket_operasi.kode_paket')
         ->join('dokter', 'operasi.dokter_umum', '=', 'dokter.kd_dokter')
         ->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
         ->leftJoin('rvp_klaim_bpjs', 'operasi.no_rawat', '=', 'rvp_klaim_bpjs.no_rawat')
@@ -1448,6 +1495,9 @@ class JMBpjsController extends Controller
                 ->where('piutang_pasien.status', 'Lunas');
         })
         ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+        ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+        ->where('operasi.status', '!=', 'Ralan')
+        ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
         ->where(function ($query) use ($kdDokter) {
             if ($kdDokter) $query->whereIn('operasi.dokter_umum', $kdDokter);
         })
@@ -1471,7 +1521,7 @@ class JMBpjsController extends Controller
         ->select(
             'operasi.dokter_umum as kd_dokter',
             'dokter.nm_dokter',
-            DB::raw("SUM(paket_operasi.dokter_umum / GREATEST((SELECT COUNT(op3.dokter_umum) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_umum <> '-'), 1)) as total_ralan")
+            DB::raw("SUM((CASE WHEN paket_operasi.dokter_umum > 0 THEN paket_operasi.dokter_umum ELSE operasi.biaya_dokter_umum END) / GREATEST((SELECT COUNT(op3.dokter_umum) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_umum <> '-'), 1)) as total_ralan")
         )
         ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
         ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
@@ -1491,7 +1541,7 @@ class JMBpjsController extends Controller
                 ->whereColumn('piutang_pasien.no_rawat', 'reg_periksa.no_rawat')
                 ->where('piutang_pasien.status', 'Lunas');
         })
-        ->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+        ->where(function($q) { $q->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])->orWhere('paket_operasi.nm_perawatan', 'like', '%(rj)%')->orWhere('operasi.status', 'Ralan')->orWhere('reg_periksa.status_lanjut', 'Ralan'); })
         ->where(function ($query) use ($kdDokter) {
             if ($kdDokter) $query->whereIn('operasi.dokter_umum', $kdDokter);
         })
@@ -2017,7 +2067,7 @@ class JMBpjsController extends Controller
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%phaco%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%fako%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%katarak%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%glucoma%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%glaucoma%') AND (LOWER(paket_operasi.nm_perawatan) LIKE '%lokal%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%a.l%')) THEN 0
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN
                             (CASE 
-                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 1' THEN 5580000
+                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) IN ('Kelas 1', 'Kelas Utama', 'Kelas VIP', 'Kelas VVIP') THEN 5580000
                                 WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 2' THEN 4700000
                                 ELSE 3750000
                             END) * 0.15
@@ -2057,6 +2107,9 @@ class JMBpjsController extends Controller
                 ->where('piutang_pasien.status', 'Lunas');
         })
         ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+        ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+        ->where('operasi.status', '!=', 'Ralan')
+        ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
         ->where('petugas.nama', '!=', 'Dahyar')
         ->where('petugas.nip', '!=', '0512010199') // astika tidak dapat tarif tindakan jenis operasi
         ->where(function ($query) use ($cariNomor) {
@@ -2086,8 +2139,8 @@ class JMBpjsController extends Controller
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN 3750000 * 0.15
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan' OR reg_periksa.status_lanjut = 'Ralan')) THEN 20250
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan' OR reg_periksa.status_lanjut = 'Ralan')) THEN 150000
-                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' THEN (CASE WHEN operasi.biayaoperator1 > 0 THEN operasi.biayaoperator1 ELSE 135000 END) * 0.15
-                        ELSE CASE WHEN operasi.biayaasisten_operator1 > 0 THEN operasi.biayaasisten_operator1 ELSE operasi.biayaoperator1 * 0.15 END
+                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' THEN (CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 WHEN operasi.biayaoperator1 > 0 THEN operasi.biayaoperator1 ELSE 135000 END) * 0.15
+                        ELSE CASE WHEN paket_operasi.asisten_operator1 > 0 THEN paket_operasi.asisten_operator1 WHEN operasi.biayaasisten_operator1 > 0 THEN operasi.biayaasisten_operator1 ELSE (CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 ELSE operasi.biayaoperator1 END) * 0.15 END
                     END / GREATEST((SELECT COUNT(op3.asisten_operator1) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.asisten_operator1 <> '-'), 1), 2)) as total_ralan"),
             DB::raw("COUNT(DISTINCT operasi.no_rawat) as jml_tindakan"),
             DB::raw("0 as jml_tindakan_hd_ralan"),
@@ -2130,7 +2183,7 @@ class JMBpjsController extends Controller
                 CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN
                             (CASE 
-                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 1' THEN 5580000
+                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) IN ('Kelas 1', 'Kelas Utama', 'Kelas VIP', 'Kelas VVIP') THEN 5580000
                                 WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 2' THEN 4700000
                                 ELSE 3750000
                             END) * 0.10
@@ -2169,6 +2222,9 @@ class JMBpjsController extends Controller
                 ->where('piutang_pasien.status', 'Lunas');
         })
         ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+        ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+        ->where('operasi.status', '!=', 'Ralan')
+        ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
         ->where('petugas.nama', '!=', 'Dahyar')
         ->where('petugas.nip', '!=', '0512010199') // astika tidak dapat tarif tindakan jenis operasi
         ->where(function ($query) use ($cariNomor) {
@@ -2194,7 +2250,7 @@ class JMBpjsController extends Controller
             DB::raw("SUM(ROUND(
                 CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN 3750000 * 0.10
-                        ELSE CASE WHEN operasi.biayaasisten_anestesi > 0 THEN operasi.biayaasisten_anestesi ELSE operasi.biayaoperator1 * 0.10 END
+                        ELSE CASE WHEN paket_operasi.asisten_anestesi > 0 THEN paket_operasi.asisten_anestesi WHEN operasi.biayaasisten_anestesi > 0 THEN operasi.biayaasisten_anestesi ELSE (CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 ELSE operasi.biayaoperator1 END) * 0.10 END
                     END / GREATEST((SELECT COUNT(op3.asisten_anestesi) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.asisten_anestesi <> '-'), 1), 2)) as total_ralan"),
             DB::raw("COUNT(DISTINCT operasi.no_rawat) as jml_tindakan"),
             DB::raw("0 as jml_tindakan_hd_ralan"),
@@ -2268,6 +2324,7 @@ class JMBpjsController extends Controller
         ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
         ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
         ->where('operasi.status', '!=', 'Ralan')
+        ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
         ->whereNotNull('operasi.omloop')
         ->where('operasi.omloop', '!=', '-')
         ->where('operasi.omloop', '!=', '')
@@ -2294,7 +2351,7 @@ class JMBpjsController extends Controller
             'operasi.omloop as kd_petugas',
             'petugas.nama as nm_petugas',
             DB::raw("SUM(ROUND(
-                operasi.biaya_omloop / GREATEST((SELECT COUNT(op3.omloop) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.omloop <> '-'), 1)
+                (CASE WHEN paket_operasi.omloop > 0 THEN paket_operasi.omloop ELSE operasi.biaya_omloop END) / GREATEST((SELECT COUNT(op3.omloop) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.omloop <> '-'), 1)
             , 2)) as total_ralan"),
             DB::raw("COUNT(DISTINCT operasi.no_rawat) as jml_tindakan"),
             DB::raw("0 as jml_tindakan_hd_ralan"),
@@ -2624,10 +2681,10 @@ class JMBpjsController extends Controller
         $q1 = DB::table('rawat_jl_dr')
             ->select('reg_periksa.no_rawat', 'pasien.nm_pasien', 'jns_perawatan.nm_perawatan',
                 DB::raw("CASE WHEN '{$kdDokter}' IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%USG Kebidanan%' AND jns_perawatan.nm_perawatan NOT LIKE '%(RSBW)%' THEN
-                    (CASE WHEN rawat_jl_dr.kd_jenis_prw IN ({$kodeMasterStr}) OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) ELSE rawat_jl_dr.tarif_tindakandr END) * 0.5
+                    (CASE WHEN rawat_jl_dr.kd_jenis_prw IN ({$kodeMasterStr}) OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END) * 0.5
                 WHEN '{$kdDokter}' IN ('D0000103', 'D0000032', 'D0000016') AND jns_perawatan.nm_perawatan LIKE '%Ultrasonografi (USG)%' THEN 45000
                 ELSE
-                    (CASE WHEN '{$kdDokter}' = 'D0000110' AND (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') THEN (CASE WHEN rawat_jl_dr.kso > 0 THEN rawat_jl_dr.kso ELSE rawat_jl_dr.tarif_tindakandr END) WHEN rawat_jl_dr.kd_jenis_prw IN ({$kodeMasterStr}) OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) ELSE rawat_jl_dr.tarif_tindakandr END)
+                    (CASE WHEN '{$kdDokter}' = 'D0000110' AND (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') THEN (CASE WHEN rawat_jl_dr.kso > 0 THEN rawat_jl_dr.kso WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END) WHEN rawat_jl_dr.kd_jenis_prw IN ({$kodeMasterStr}) OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga Siang IGD Rawat Inap%' THEN 30000 WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END)
                 END as tarif"),
                 DB::raw("'Ralan - Tindakan Dokter' as sumber"), DB::raw("'Ralan' as status"), 'rawat_jl_dr.tgl_perawatan', 'rawat_jl_dr.jam_rawat', 'penjab.png_jawab as png_jawab')
             ->join('reg_periksa', 'rawat_jl_dr.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -2695,7 +2752,7 @@ class JMBpjsController extends Controller
                     CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN
                             CASE 
-                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 1' THEN 5580000
+                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) IN ('Kelas 1', 'Kelas Utama', 'Kelas VIP', 'Kelas VVIP') THEN 5580000
                                 WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 2' THEN 4700000
                                 ELSE 3750000
                             END
@@ -2719,7 +2776,9 @@ class JMBpjsController extends Controller
             ->leftJoin('rvp_klaim_bpjs', 'operasi.no_rawat', '=', 'rvp_klaim_bpjs.no_rawat')
             ->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')
             ->where('operasi.operator1', $kdDokter)
+            ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
             ->where('operasi.status', '!=', 'Ralan')
+            ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
             ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5);
@@ -2731,7 +2790,7 @@ class JMBpjsController extends Controller
                     CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN
                             (CASE 
-                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 1' THEN 5580000
+                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) IN ('Kelas 1', 'Kelas Utama', 'Kelas VIP', 'Kelas VVIP') THEN 5580000
                                 WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 2' THEN 4700000
                                 ELSE 3750000
                             END) * 0.35
@@ -2753,6 +2812,10 @@ class JMBpjsController extends Controller
             ->leftJoin('rvp_klaim_bpjs', 'operasi.no_rawat', '=', 'rvp_klaim_bpjs.no_rawat')
             ->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')
             ->where('operasi.dokter_anestesi', $kdDokter)
+            ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+            ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+            ->where('operasi.status', '!=', 'Ralan')
+            ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5b);
 
@@ -2784,6 +2847,10 @@ class JMBpjsController extends Controller
             ->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->leftJoin('rvp_klaim_bpjs', 'operasi.no_rawat', '=', 'rvp_klaim_bpjs.no_rawat')
             ->whereRaw("($rawDokterAnakFallback) = ?", [$kdDokter])
+            ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+            ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+            ->where('operasi.status', '!=', 'Ralan')
+            ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5c);
 
@@ -2804,25 +2871,23 @@ class JMBpjsController extends Controller
             ->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->leftJoin('rvp_klaim_bpjs', 'operasi.no_rawat', '=', 'rvp_klaim_bpjs.no_rawat')
             ->where('operasi.dokter_umum', $kdDokter)
+            ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+            ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+            ->where('operasi.status', '!=', 'Ralan')
+            ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5d);
 
-        // 5_ralan. Operasi (operator1) RALAN
+        // 5_ralan. Operasi (operator1) RALAN - nilai murni
         $q5_ralan = DB::table('operasi')
             ->select('reg_periksa.no_rawat', 'pasien.nm_pasien', 'paket_operasi.nm_perawatan',
                 DB::raw("ROUND(
                     CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN 3750000
-                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan')) THEN 1000000
-                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan')) THEN 135000
-                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi%' THEN CASE WHEN operasi.biayaoperator1 > 0 THEN operasi.biayaoperator1 ELSE 135000 END
-                        WHEN (SELECT spesialis.nm_sps FROM dokter INNER JOIN spesialis ON dokter.kd_sps = spesialis.kd_sps WHERE dokter.kd_dokter = operasi.operator1 LIMIT 1) LIKE '%MATA%' THEN
-                            GREATEST((COALESCE((SELECT SUM(besar_cicilan) FROM bayar_piutang WHERE no_rawat = operasi.no_rawat), 0) + COALESCE(piutang_pasien.uangmuka, 0) + COALESCE((SELECT SUM(sisapiutang) FROM detail_piutang_pasien WHERE no_rawat = operasi.no_rawat AND kd_pj != reg_periksa.kd_pj), 0)), 0) * 0.225
-                        WHEN operasi.operator1 IN ('D0000111', 'D0000110') AND penjab.png_jawab NOT LIKE '%COB%' AND LOWER(paket_operasi.nm_perawatan) LIKE '%khusus%' AND (COALESCE(piutang_pasien.totalpiutang, 0) = 0 OR (COALESCE(rvp_klaim_bpjs.dibayarbpjs, 0) + COALESCE(rvp_klaim_bpjs.sudahdibayar, 0) + COALESCE(rvp_klaim_bpjs.uangmuka, 0)) >= COALESCE(piutang_pasien.totalpiutang, 0)) THEN operasi.biayaoperator1
-                        WHEN operasi.operator1 IN ('D0000111', 'D0000110') AND penjab.png_jawab LIKE '%COB%' AND LOWER(paket_operasi.nm_perawatan) NOT LIKE '%khusus%' AND LOWER(paket_operasi.nm_perawatan) NOT LIKE '%sedang%' THEN operasi.biayaoperator1
-                        WHEN operasi.operator1 IN ('D0000111', 'D0000110') AND (LOWER(paket_operasi.nm_perawatan) LIKE '%intratimpani%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%lokal%') THEN operasi.biayaoperator1
-                        WHEN operasi.operator1 IN ('D0000043', 'D0000051') THEN GREATEST((COALESCE((SELECT SUM(besar_cicilan) FROM bayar_piutang WHERE no_rawat = operasi.no_rawat), 0) + COALESCE(piutang_pasien.uangmuka, 0) + COALESCE((SELECT SUM(sisapiutang) FROM detail_piutang_pasien WHERE no_rawat = operasi.no_rawat AND kd_pj != reg_periksa.kd_pj), 0)) + (COALESCE((SELECT SUM(CASE WHEN (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') AND jns_perawatan.nm_perawatan NOT LIKE '%dr Exsa%' AND jns_perawatan.nm_perawatan NOT LIKE '%dr. Exsa%' AND jns_perawatan.nm_perawatan NOT LIKE '%Nasrulloh%' AND jns_perawatan.nm_perawatan NOT LIKE '%Narrow Plate%' AND jns_perawatan.nm_perawatan NOT LIKE '%Broad Plate%' AND jns_perawatan.nm_perawatan NOT LIKE '%Ansorulloh%' AND jns_perawatan.nm_perawatan NOT LIKE '%Endoscopy Urologi%' AND jns_perawatan.nm_perawatan NOT LIKE '%Alat Orthopedi K - Nail%' THEN jns_perawatan.kso ELSE rawat_jl_dr.kso END) FROM rawat_jl_dr INNER JOIN jns_perawatan ON rawat_jl_dr.kd_jenis_prw = jns_perawatan.kd_jenis_prw WHERE rawat_jl_dr.no_rawat = operasi.no_rawat), 0) ), 0) * 0.20
-                        ELSE GREATEST((COALESCE((SELECT SUM(besar_cicilan) FROM bayar_piutang WHERE no_rawat = operasi.no_rawat), 0) + COALESCE(piutang_pasien.uangmuka, 0) + COALESCE((SELECT SUM(sisapiutang) FROM detail_piutang_pasien WHERE no_rawat = operasi.no_rawat AND kd_pj != reg_periksa.kd_pj), 0)) - (COALESCE((SELECT SUM(CASE WHEN (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') AND jns_perawatan.nm_perawatan NOT LIKE '%dr Exsa%' AND jns_perawatan.nm_perawatan NOT LIKE '%dr. Exsa%' AND jns_perawatan.nm_perawatan NOT LIKE '%Nasrulloh%' AND jns_perawatan.nm_perawatan NOT LIKE '%Narrow Plate%' AND jns_perawatan.nm_perawatan NOT LIKE '%Broad Plate%' AND jns_perawatan.nm_perawatan NOT LIKE '%Ansorulloh%' AND jns_perawatan.nm_perawatan NOT LIKE '%Endoscopy Urologi%' AND jns_perawatan.nm_perawatan NOT LIKE '%Alat Orthopedi K - Nail%' THEN jns_perawatan.kso ELSE rawat_jl_dr.kso END) FROM rawat_jl_dr INNER JOIN jns_perawatan ON rawat_jl_dr.kd_jenis_prw = jns_perawatan.kd_jenis_prw WHERE rawat_jl_dr.no_rawat = operasi.no_rawat), 0) ), 0) * 0.20
+                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan' OR reg_periksa.status_lanjut = 'Ralan')) THEN 1000000
+                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan' OR reg_periksa.status_lanjut = 'Ralan')) THEN 135000
+                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi%' THEN CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 WHEN operasi.biayaoperator1 > 0 THEN operasi.biayaoperator1 ELSE 135000 END
+                        ELSE CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 ELSE operasi.biayaoperator1 END
                     END / GREATEST((SELECT COUNT(op3.operator1) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.operator1 <> '-'), 1), 2) as tarif"),
                 DB::raw("'Operasi - Operator 1' as sumber"), DB::raw("'Ralan' as status"))
             ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -2831,24 +2896,17 @@ class JMBpjsController extends Controller
             ->leftJoin('rvp_klaim_bpjs', 'operasi.no_rawat', '=', 'rvp_klaim_bpjs.no_rawat')->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')
             ->where('operasi.operator1', $kdDokter)
-            ->where(function($q) { $q->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])->orWhere('paket_operasi.nm_perawatan', 'like', '%(rj)%')->orWhere('operasi.status', 'Ralan'); })
+            ->where(function($q) { $q->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])->orWhere('paket_operasi.nm_perawatan', 'like', '%(rj)%')->orWhere('operasi.status', 'Ralan')->orWhere('reg_periksa.status_lanjut', 'Ralan'); })
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5_ralan);
 
-        // 5b_ralan. Operasi (dokter_anestesi) RALAN
+        // 5b_ralan. Operasi (dokter_anestesi) RALAN - nilai murni
         $q5b_ralan = DB::table('operasi')
             ->select('reg_periksa.no_rawat', 'pasien.nm_pasien', 'paket_operasi.nm_perawatan',
                 DB::raw("ROUND(
                     CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN 3750000 * 0.35
-                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' THEN operasi.biayaoperator1 * 0.35
-                        WHEN (SELECT spesialis.nm_sps FROM dokter INNER JOIN spesialis ON dokter.kd_sps = spesialis.kd_sps WHERE dokter.kd_dokter = operasi.operator1 LIMIT 1) LIKE '%MATA%' THEN
-                            GREATEST((COALESCE((SELECT SUM(besar_cicilan) FROM bayar_piutang WHERE no_rawat = operasi.no_rawat), 0) + COALESCE(piutang_pasien.uangmuka, 0) + COALESCE((SELECT SUM(sisapiutang) FROM detail_piutang_pasien WHERE no_rawat = operasi.no_rawat AND kd_pj != reg_periksa.kd_pj), 0)), 0) * 0.225 * 0.35
-                        WHEN operasi.operator1 IN ('D0000111', 'D0000110') AND penjab.png_jawab NOT LIKE '%COB%' AND LOWER(paket_operasi.nm_perawatan) LIKE '%khusus%' AND (COALESCE(piutang_pasien.totalpiutang, 0) = 0 OR (COALESCE(rvp_klaim_bpjs.dibayarbpjs, 0) + COALESCE(rvp_klaim_bpjs.sudahdibayar, 0) + COALESCE(rvp_klaim_bpjs.uangmuka, 0)) >= COALESCE(piutang_pasien.totalpiutang, 0)) THEN operasi.biayaoperator1 * 0.35
-                        WHEN operasi.operator1 IN ('D0000111', 'D0000110') AND penjab.png_jawab LIKE '%COB%' AND LOWER(paket_operasi.nm_perawatan) NOT LIKE '%khusus%' AND LOWER(paket_operasi.nm_perawatan) NOT LIKE '%sedang%' THEN operasi.biayaoperator1 * 0.35
-                        WHEN operasi.operator1 IN ('D0000111', 'D0000110') AND (LOWER(paket_operasi.nm_perawatan) LIKE '%intratimpani%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%lokal%') THEN operasi.biayaoperator1 * 0.35
-                        WHEN operasi.operator1 IN ('D0000043', 'D0000051') THEN GREATEST((COALESCE((SELECT SUM(besar_cicilan) FROM bayar_piutang WHERE no_rawat = operasi.no_rawat), 0) + COALESCE(piutang_pasien.uangmuka, 0) + COALESCE((SELECT SUM(sisapiutang) FROM detail_piutang_pasien WHERE no_rawat = operasi.no_rawat AND kd_pj != reg_periksa.kd_pj), 0)) + (COALESCE((SELECT SUM(CASE WHEN (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') AND jns_perawatan.nm_perawatan NOT LIKE '%dr Exsa%' AND jns_perawatan.nm_perawatan NOT LIKE '%dr. Exsa%' AND jns_perawatan.nm_perawatan NOT LIKE '%Nasrulloh%' AND jns_perawatan.nm_perawatan NOT LIKE '%Narrow Plate%' AND jns_perawatan.nm_perawatan NOT LIKE '%Broad Plate%' AND jns_perawatan.nm_perawatan NOT LIKE '%Ansorulloh%' AND jns_perawatan.nm_perawatan NOT LIKE '%Endoscopy Urologi%' AND jns_perawatan.nm_perawatan NOT LIKE '%Alat Orthopedi K - Nail%' THEN jns_perawatan.kso ELSE rawat_jl_dr.kso END) FROM rawat_jl_dr INNER JOIN jns_perawatan ON rawat_jl_dr.kd_jenis_prw = jns_perawatan.kd_jenis_prw WHERE rawat_jl_dr.no_rawat = operasi.no_rawat), 0) ), 0) * 0.20 * 0.35
-                        ELSE GREATEST((COALESCE((SELECT SUM(besar_cicilan) FROM bayar_piutang WHERE no_rawat = operasi.no_rawat), 0) + COALESCE(piutang_pasien.uangmuka, 0) + COALESCE((SELECT SUM(sisapiutang) FROM detail_piutang_pasien WHERE no_rawat = operasi.no_rawat AND kd_pj != reg_periksa.kd_pj), 0)) - (COALESCE((SELECT SUM(CASE WHEN (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') AND jns_perawatan.nm_perawatan NOT LIKE '%dr Exsa%' AND jns_perawatan.nm_perawatan NOT LIKE '%dr. Exsa%' AND jns_perawatan.nm_perawatan NOT LIKE '%Nasrulloh%' AND jns_perawatan.nm_perawatan NOT LIKE '%Narrow Plate%' AND jns_perawatan.nm_perawatan NOT LIKE '%Broad Plate%' AND jns_perawatan.nm_perawatan NOT LIKE '%Ansorulloh%' AND jns_perawatan.nm_perawatan NOT LIKE '%Endoscopy Urologi%' AND jns_perawatan.nm_perawatan NOT LIKE '%Alat Orthopedi K - Nail%' THEN jns_perawatan.kso ELSE rawat_jl_dr.kso END) FROM rawat_jl_dr INNER JOIN jns_perawatan ON rawat_jl_dr.kd_jenis_prw = jns_perawatan.kd_jenis_prw WHERE rawat_jl_dr.no_rawat = operasi.no_rawat), 0) ), 0) * 0.20 * 0.35
+                        ELSE CASE WHEN paket_operasi.dokter_anestesi > 0 THEN paket_operasi.dokter_anestesi WHEN operasi.biayadokter_anestesi > 0 THEN operasi.biayadokter_anestesi ELSE (CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 ELSE operasi.biayaoperator1 END) * 0.35 END
                     END / GREATEST((SELECT COUNT(op3.dokter_anestesi) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_anestesi <> '-'), 1), 2) as tarif"),
                 DB::raw("'Operasi - Anestesi' as sumber"), DB::raw("'Ralan' as status"))
             ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -2857,35 +2915,35 @@ class JMBpjsController extends Controller
             ->leftJoin('rvp_klaim_bpjs', 'operasi.no_rawat', '=', 'rvp_klaim_bpjs.no_rawat')->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')
             ->where('operasi.dokter_anestesi', $kdDokter)
-            ->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+            ->where(function($q) { $q->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])->orWhere('paket_operasi.nm_perawatan', 'like', '%(rj)%')->orWhere('operasi.status', 'Ralan')->orWhere('reg_periksa.status_lanjut', 'Ralan'); })
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5b_ralan);
 
-        // 5c_ralan. Operasi (dokter_anak) RALAN
+        // 5c_ralan. Operasi (dokter_anak) RALAN - nilai murni
         $q5c_ralan = DB::table('operasi')
             ->select('reg_periksa.no_rawat', 'pasien.nm_pasien', 'paket_operasi.nm_perawatan',
-                DB::raw("paket_operasi.dokter_anak / GREATEST((SELECT COUNT(op3.dokter_anak) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_anak <> '-'), 1) as tarif"),
+                DB::raw("(CASE WHEN paket_operasi.dokter_anak > 0 THEN paket_operasi.dokter_anak ELSE operasi.biayadokter_anak END) / GREATEST((SELECT COUNT(op3.dokter_anak) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_anak <> '-'), 1) as tarif"),
                 DB::raw("'Operasi - Dokter Anak' as sumber"), DB::raw("'Ralan' as status"))
             ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
             ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
             ->join('paket_operasi', 'operasi.kode_paket', '=', 'paket_operasi.kode_paket')
             ->leftJoin('rvp_klaim_bpjs', 'operasi.no_rawat', '=', 'rvp_klaim_bpjs.no_rawat')->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->whereRaw("($rawDokterAnakFallback) = ?", [$kdDokter])
-            ->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+            ->where(function($q) { $q->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])->orWhere('paket_operasi.nm_perawatan', 'like', '%(rj)%')->orWhere('operasi.status', 'Ralan')->orWhere('reg_periksa.status_lanjut', 'Ralan'); })
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5c_ralan);
 
-        // 5d_ralan. Operasi (dokter_umum) RALAN
+        // 5d_ralan. Operasi (dokter_umum) RALAN - nilai murni
         $q5d_ralan = DB::table('operasi')
             ->select('reg_periksa.no_rawat', 'pasien.nm_pasien', 'paket_operasi.nm_perawatan',
-                DB::raw("paket_operasi.dokter_umum / GREATEST((SELECT COUNT(op3.dokter_umum) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_umum <> '-'), 1) as tarif"),
+                DB::raw("(CASE WHEN paket_operasi.dokter_umum > 0 THEN paket_operasi.dokter_umum ELSE operasi.biaya_dokter_umum END) / GREATEST((SELECT COUNT(op3.dokter_umum) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.dokter_umum <> '-'), 1) as tarif"),
                 DB::raw("'Operasi - Dokter Umum' as sumber"), DB::raw("'Ralan' as status"))
             ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
             ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
             ->join('paket_operasi', 'operasi.kode_paket', '=', 'paket_operasi.kode_paket')
             ->leftJoin('rvp_klaim_bpjs', 'operasi.no_rawat', '=', 'rvp_klaim_bpjs.no_rawat')->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('operasi.dokter_umum', $kdDokter)
-            ->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+            ->where(function($q) { $q->whereIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])->orWhere('paket_operasi.nm_perawatan', 'like', '%(rj)%')->orWhere('operasi.status', 'Ralan')->orWhere('reg_periksa.status_lanjut', 'Ralan'); })
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5d_ralan);
 
@@ -2898,7 +2956,7 @@ class JMBpjsController extends Controller
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%phaco%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%fako%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%katarak%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%glucoma%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%glaucoma%') AND (LOWER(paket_operasi.nm_perawatan) LIKE '%lokal%' OR LOWER(paket_operasi.nm_perawatan) LIKE '%a.l%')) THEN 0
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN
                             (CASE 
-                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 1' THEN 5580000
+                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) IN ('Kelas 1', 'Kelas Utama', 'Kelas VIP', 'Kelas VVIP') THEN 5580000
                                 WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 2' THEN 4700000
                                 ELSE 3750000
                             END) * 0.15
@@ -2922,6 +2980,9 @@ class JMBpjsController extends Controller
             ->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')
             ->where('operasi.asisten_operator1', $kdDokter)
             ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+            ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+            ->where('operasi.status', '!=', 'Ralan')
+            ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5_asisten);
 
@@ -2935,8 +2996,8 @@ class JMBpjsController extends Controller
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN 3750000 * 0.15
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%eksisi%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan')) THEN 20250
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino (rj)%' OR (LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' AND (LOWER(paket_operasi.nm_perawatan) LIKE '%(rj)%' OR operasi.status = 'Ralan')) THEN 150000
-                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' THEN (CASE WHEN operasi.biayaoperator1 > 0 THEN operasi.biayaoperator1 ELSE 135000 END) * 0.15
-                        ELSE CASE WHEN operasi.biayaasisten_operator1 > 0 THEN operasi.biayaasisten_operator1 ELSE operasi.biayaoperator1 * 0.15 END
+                        WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%cimino%' THEN (CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 WHEN operasi.biayaoperator1 > 0 THEN operasi.biayaoperator1 ELSE 135000 END) * 0.15
+                        ELSE CASE WHEN paket_operasi.asisten_operator1 > 0 THEN paket_operasi.asisten_operator1 WHEN operasi.biayaasisten_operator1 > 0 THEN operasi.biayaasisten_operator1 ELSE (CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 ELSE operasi.biayaoperator1 END) * 0.15 END
                     END / GREATEST((SELECT COUNT(op3.asisten_operator1) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.asisten_operator1 <> '-'), 1), 2) as tarif"),
                 DB::raw("'Operasi - Asisten Operator 1' as sumber"), DB::raw("'Ralan' as status"))
             ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -2956,7 +3017,7 @@ class JMBpjsController extends Controller
                     CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN
                             (CASE 
-                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 1' THEN 5580000
+                                WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) IN ('Kelas 1', 'Kelas Utama', 'Kelas VIP', 'Kelas VVIP') THEN 5580000
                                 WHEN (SELECT kamar.kelas FROM kamar_inap INNER JOIN kamar ON kamar_inap.kd_kamar = kamar.kd_kamar WHERE kamar_inap.no_rawat = operasi.no_rawat ORDER BY kamar_inap.tgl_masuk ASC LIMIT 1) = 'Kelas 2' THEN 4700000
                                 ELSE 3750000
                             END) * 0.10
@@ -2979,6 +3040,9 @@ class JMBpjsController extends Controller
             ->leftJoin('piutang_pasien', 'operasi.no_rawat', '=', 'piutang_pasien.no_rawat')
             ->where('operasi.asisten_anestesi', $kdDokter)
             ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
+            ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
+            ->where('operasi.status', '!=', 'Ralan')
+            ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q5_asisten_anestesi);
 
@@ -2988,7 +3052,7 @@ class JMBpjsController extends Controller
                 DB::raw("ROUND(
                     CASE 
                         WHEN LOWER(paket_operasi.nm_perawatan) LIKE '%bonggol%' THEN 3750000 * 0.10
-                        ELSE CASE WHEN operasi.biayaasisten_anestesi > 0 THEN operasi.biayaasisten_anestesi ELSE operasi.biayaoperator1 * 0.10 END
+                        ELSE CASE WHEN paket_operasi.asisten_anestesi > 0 THEN paket_operasi.asisten_anestesi WHEN operasi.biayaasisten_anestesi > 0 THEN operasi.biayaasisten_anestesi ELSE (CASE WHEN paket_operasi.operator1 > 0 THEN paket_operasi.operator1 ELSE operasi.biayaoperator1 END) * 0.10 END
                     END / GREATEST((SELECT COUNT(op3.asisten_anestesi) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.asisten_anestesi <> '-'), 1), 2) as tarif"),
                 DB::raw("'Operasi - Asisten Anestesi' as sumber"), DB::raw("'Ralan' as status"))
             ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -3023,6 +3087,7 @@ class JMBpjsController extends Controller
             ->whereNotIn('operasi.kode_paket', ['RJ-001', 'RJ-002', 'RJ-003'])
             ->where('paket_operasi.nm_perawatan', 'not like', '%(rj)%')
             ->where('operasi.status', '!=', 'Ralan')
+            ->where('reg_periksa.status_lanjut', '!=', 'Ralan')
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })
             ->where(function($q) { 
                 $q->where(DB::raw("(SELECT spesialis.nm_sps FROM dokter INNER JOIN spesialis ON dokter.kd_sps = spesialis.kd_sps WHERE dokter.kd_dokter = operasi.operator1 LIMIT 1)"), 'LIKE', '%MATA%')
@@ -3035,7 +3100,7 @@ class JMBpjsController extends Controller
         $q5_omloop_ralan = DB::table('operasi')
             ->select('reg_periksa.no_rawat', 'pasien.nm_pasien', 'paket_operasi.nm_perawatan',
                 DB::raw("ROUND(
-                    operasi.biaya_omloop / GREATEST((SELECT COUNT(op3.omloop) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.omloop <> '-'), 1)
+                    (CASE WHEN paket_operasi.omloop > 0 THEN paket_operasi.omloop ELSE operasi.biaya_omloop END) / GREATEST((SELECT COUNT(op3.omloop) FROM operasi op3 WHERE op3.no_rawat = operasi.no_rawat AND op3.kode_paket = operasi.kode_paket AND op3.omloop <> '-'), 1)
                 , 2) as tarif"),
                 DB::raw("'Operasi - Omloop' as sumber"), DB::raw("'Ralan' as status"))
             ->join('reg_periksa', 'operasi.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -3146,8 +3211,8 @@ class JMBpjsController extends Controller
         // 12. rawat_jl_dr Ranap (tindakan ralan pada pasien ranap)
         $q12 = DB::table('rawat_jl_dr')
             ->select('reg_periksa.no_rawat', 'pasien.nm_pasien', 'jns_perawatan.nm_perawatan',
-                DB::raw("CASE WHEN '{$kdDokter}' = 'D0000110' AND (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') THEN rawat_jl_dr.kso WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga IGD Rawat Jalan%' THEN 50000 WHEN rawat_jl_dr.kd_jenis_prw IN ({$kodeMasterStr}) OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) ELSE rawat_jl_dr.tarif_tindakandr END as tarif"),
-                DB::raw("CASE WHEN '{$kdDokter}' = 'D0000110' AND (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') THEN rawat_jl_dr.kso ELSE rawat_jl_dr.tarif_tindakandr END as tarif_rvp"),
+                DB::raw("CASE WHEN '{$kdDokter}' = 'D0000110' AND (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') THEN rawat_jl_dr.kso WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga IGD Rawat Jalan%' THEN 50000 WHEN rawat_jl_dr.kd_jenis_prw IN ({$kodeMasterStr}) OR jns_perawatan.nm_perawatan LIKE '%Dokter Umum HD%' THEN jns_perawatan.tarif_tindakandr WHEN jns_perawatan.nm_perawatan LIKE '%Jasa Periksa Dokter Jaga%' THEN LEAST(jns_perawatan.tarif_tindakandr, 50000) WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END as tarif"),
+                DB::raw("CASE WHEN '{$kdDokter}' = 'D0000110' AND (jns_perawatan.nm_perawatan LIKE '%Sewa Alat%' OR jns_perawatan.nm_perawatan LIKE '%Alat Orthopedi%' OR jns_perawatan.nm_perawatan LIKE '%Alat DJ STENT%') THEN rawat_jl_dr.kso WHEN jns_perawatan.nm_perawatan LIKE '%On Call Service R. ICU%' OR (jns_perawatan.nm_perawatan LIKE '%On Call Service%' AND penjab.png_jawab NOT LIKE '%COB%') THEN LEAST(rawat_jl_dr.tarif_tindakandr, 15000) ELSE rawat_jl_dr.tarif_tindakandr END as tarif_rvp"),
                 DB::raw("'Ranap - Tind. Ralan Dokter' as sumber"), DB::raw("'Ranap' as status"), 'rawat_jl_dr.tgl_perawatan', 'rawat_jl_dr.jam_rawat', 'penjab.png_jawab as png_jawab')
             ->join('reg_periksa', 'rawat_jl_dr.no_rawat', '=', 'reg_periksa.no_rawat')
             ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
@@ -3328,6 +3393,19 @@ class JMBpjsController extends Controller
                 }
             }
 
+            // Dokter spesialis yang melakukan tindakan besar ICU (Pasang CVC) tidak ikut membagi/mengambil pool Visite 9%
+            if (!empty($noRawats)) {
+                $cvcDocs = DB::table('rawat_inap_dr')
+                    ->join('jns_perawatan_inap', 'rawat_inap_dr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
+                    ->whereIn('rawat_inap_dr.no_rawat', $noRawats)
+                    ->where('jns_perawatan_inap.nm_perawatan', 'like', '%Pasang CVC%')
+                    ->select('rawat_inap_dr.no_rawat', 'rawat_inap_dr.kd_dokter')
+                    ->get();
+                foreach ($cvcDocs as $cvc) {
+                    $surgeryDoctors[$cvc->no_rawat][trim($cvc->kd_dokter)] = true;
+                }
+            }
+
             // Peta DPJP per no_rawat (dipakai baik cabang spesialis maupun non-spesialis)
             $dpjpDoctors = [];
             DB::table('dpjp_ranap')
@@ -3374,6 +3452,33 @@ class JMBpjsController extends Controller
                     
                     if ($first) {
                         $firstJagaIgdDocs[$nr] = trim($first->kd_dokter);
+                    }
+                }
+            }
+
+            // Pre-scan: dokter umum pertama yang menginput Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan
+            // (fallback 50.000 pada pasien Ranap jika belum ada Jasa Periksa Dokter Jaga)
+            $firstJasaPeriksaUmumRjDocs = [];
+            if (!empty($noRawats)) {
+                $q1_umum_rj = DB::table('rawat_jl_dr')
+                    ->join('jns_perawatan', 'rawat_jl_dr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
+                    ->whereIn('rawat_jl_dr.no_rawat', $noRawats)
+                    ->where('jns_perawatan.nm_perawatan', 'like', '%Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan%')
+                    ->select('rawat_jl_dr.no_rawat', 'rawat_jl_dr.kd_dokter', 'rawat_jl_dr.tgl_perawatan', 'rawat_jl_dr.jam_rawat');
+
+                $q2_umum_rj = DB::table('rawat_jl_drpr')
+                    ->join('jns_perawatan', 'rawat_jl_drpr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
+                    ->whereIn('rawat_jl_drpr.no_rawat', $noRawats)
+                    ->where('jns_perawatan.nm_perawatan', 'like', '%Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan%')
+                    ->select('rawat_jl_drpr.no_rawat', 'rawat_jl_drpr.kd_dokter', 'rawat_jl_drpr.tgl_perawatan', 'rawat_jl_drpr.jam_rawat');
+
+                $allUmumRj = $q1_umum_rj->unionAll($q2_umum_rj)->get();
+                foreach ($allUmumRj->groupBy('no_rawat') as $nr => $items) {
+                    $first = $items->sortBy(function($i) {
+                        return ($i->tgl_perawatan ?? '9999-12-31') . ' ' . ($i->jam_rawat ?? '23:59:59');
+                    })->first();
+                    if ($first) {
+                        $firstJasaPeriksaUmumRjDocs[$nr] = trim($first->kd_dokter);
                     }
                 }
             }
@@ -3609,6 +3714,10 @@ class JMBpjsController extends Controller
                         }
                     }
 
+                    if ($item->status === 'Ranap' && stripos($item->nm_perawatan, 'Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan') !== false) {
+                        $item->tarif = 0; // Dokter spesialis tidak mendapat jasa periksa dokter umum IGD Ranap
+                    }
+
                     if (stripos($item->nm_perawatan, 'HISTOPATOLOGIK') !== false && stripos($item->nm_perawatan, 'Jaringan operasi ukuran > 3 cm') !== false) {
                         $item->tarif = 180000;
                     } elseif (stripos($item->nm_perawatan, 'HISTOPATOLOGIK') !== false && stripos($item->nm_perawatan, 'Jaringan biopsi') !== false) {
@@ -3626,6 +3735,10 @@ class JMBpjsController extends Controller
                     // NGT (Dokter Spesialis) salah input oleh Dokter Umum => max 65.000
                     if (stripos($item->sumber ?? '', 'Paramedis') === false) {
                         $item->tarif = $this->capNgtSpesialisDokterUmum($item->nm_perawatan, $kdDokter ?? null, $item->tarif);
+                        // Jasa Periksa Dokter Spesialis (Diskon 50%) => max 50.000
+                        $item->tarif = $this->capJasaPeriksaSpDiskon50($item->nm_perawatan, $item->tarif);
+                        // On Call Service (BPJS non-COB) & On Call Service R. ICU => max 15.000
+                        $item->tarif = $this->capOnCallServiceIcu($item->nm_perawatan, $item->tarif, $item->png_jawab ?? null);
                     }
 
                     if (!empty($item->is_duplicate_punksi)) {
@@ -3781,7 +3894,7 @@ class JMBpjsController extends Controller
 
                 $internalProcessedDetail2 = [];
 
-                $details->transform(function ($item) use ($kdDokter, $surgeryDoctors, $operators, $dpjpDoctors, $firstJagaIgdDocs, &$jagaIgdProcessedDetail, &$internalProcessedDetail2, $hdRealDoctors, $anestesiDocsMap) {
+                $details->transform(function ($item) use ($kdDokter, $surgeryDoctors, $operators, $dpjpDoctors, $firstJagaIgdDocs, $firstJasaPeriksaUmumRjDocs, &$jagaIgdProcessedDetail, &$internalProcessedDetail2, $hdRealDoctors, $anestesiDocsMap) {
                     $isVisite = stripos($item->nm_perawatan, 'visite') !== false && stripos($item->nm_perawatan, 'visite hd') === false;
                     $isKonsultasi = stripos($item->nm_perawatan, 'konsultasi') !== false;
                     $isEcho = stripos($item->nm_perawatan, 'echo') !== false;
@@ -3796,6 +3909,21 @@ class JMBpjsController extends Controller
                             $item->tarif = 0;
                         } else {
                             $jagaIgdProcessedDetail[$item->no_rawat] = true;
+                        }
+                    }
+
+                    // Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan salah input di pasien Ranap:
+                    // Jika sudah ada Jasa Periksa Dokter Jaga (Ranap) => 0; jika belum ada => dapat 50.000 (1x per no_rawat)
+                    if ($item->status === 'Ranap' && stripos($item->nm_perawatan, 'Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan') !== false) {
+                        if (isset($firstJagaIgdDocs[$item->no_rawat])) {
+                            $item->tarif = 0;
+                        } elseif (isset($firstJasaPeriksaUmumRjDocs[$item->no_rawat]) && trim($firstJasaPeriksaUmumRjDocs[$item->no_rawat]) !== trim($kdDokter)) {
+                            $item->tarif = 0;
+                        } elseif (isset($jagaIgdProcessedDetail[$item->no_rawat])) {
+                            $item->tarif = 0;
+                        } else {
+                            $jagaIgdProcessedDetail[$item->no_rawat] = true;
+                            $item->tarif = 50000;
                         }
                     }
 
@@ -3841,6 +3969,10 @@ class JMBpjsController extends Controller
                     // NGT (Dokter Spesialis) salah input oleh Dokter Umum => max 65.000
                     if (stripos($item->sumber ?? '', 'Paramedis') === false) {
                         $item->tarif = $this->capNgtSpesialisDokterUmum($item->nm_perawatan, $kdDokter ?? null, $item->tarif);
+                        // Jasa Periksa Dokter Spesialis (Diskon 50%) => max 50.000
+                        $item->tarif = $this->capJasaPeriksaSpDiskon50($item->nm_perawatan, $item->tarif);
+                        // On Call Service (BPJS non-COB) & On Call Service R. ICU => max 15.000
+                        $item->tarif = $this->capOnCallServiceIcu($item->nm_perawatan, $item->tarif, $item->png_jawab ?? null);
                     }
 
                     if (!empty($item->is_duplicate_punksi)) {
@@ -4047,6 +4179,36 @@ class JMBpjsController extends Controller
         return $tarif;
     }
 
+    /**
+     * Tindakan Jasa Periksa Dokter Spesialis (Diskon 50%) => dimaksimalkan hanya 50.000 saja.
+     */
+    private function capJasaPeriksaSpDiskon50($namaPerawatan, $tarif)
+    {
+        if (stripos($namaPerawatan ?? '', 'Jasa Periksa Dokter Spesialis') !== false
+            && stripos($namaPerawatan ?? '', 'Diskon 50%') !== false
+            && $tarif > 50000) {
+            return 50000;
+        }
+        return $tarif;
+    }
+
+    /**
+     * Tindakan On Call Service pada pasien BPJS (non-COB) dan On Call Service R. ICU => dimaksimalkan hanya 15.000 saja.
+     */
+    private function capOnCallServiceIcu($namaPerawatan, $tarif, $pngJawab = null)
+    {
+        $isCob = $pngJawab !== null && stripos($pngJawab, 'COB') !== false;
+        if (stripos($namaPerawatan ?? '', 'On Call Service R. ICU') !== false
+            && $tarif > 15000) {
+            return 15000;
+        }
+        if (!$isCob && stripos($namaPerawatan ?? '', 'On Call Service') !== false
+            && $tarif > 15000) {
+            return 15000;
+        }
+        return $tarif;
+    }
+
     private function isTindakanDikecualikan($namaPerawatan, $kdDokter = null, $status = null)
     {
         static $docSpsCache = [];
@@ -4173,12 +4335,21 @@ class JMBpjsController extends Controller
             return true; // Non-spesialis / default => Excluded
         }
 
-        // Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan => Ralan DAPAT, Ranap TIDAK
+        // Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan => aturan Ranap ditangani kondisional (dapat 50.000 jika tidak ada Jasa Periksa Dokter Jaga Ranap, 0 jika sudah ada)
         if (stripos($namaPerawatan, 'Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan') !== false) {
-            if ($status && (stripos($status, 'Ralan') !== false || stripos($status, 'Jalan') !== false)) {
-                return false; // Rawat Jalan => Tetap Dapat
+            return false;
+        }
+
+        // Resusitasi => Dokter Spesialis TIDAK dapat (0), Dokter Umum tetap dapat
+        if (stripos($namaPerawatan, 'Resusitasi') !== false) {
+            if ($kdDokter) {
+                $sps = $getDoctorSps($kdDokter);
+                $isSp = $sps !== '' && $sps !== 'UMUM' && $sps !== '-';
+                if ($isSp) {
+                    return true; // Dokter Spesialis => Excluded (0)
+                }
             }
-            return true; // Rawat Inap => Excluded
+            return false; // Dokter Umum => Tetap Dapat
         }
 
         // Irigasi Telinga => Ralan DAPAT, Ranap TIDAK
