@@ -142,9 +142,79 @@ class User extends Controller
                 ->whereRaw("TRIM(CAST(AES_DECRYPT(id_user,'nur') AS CHAR(50))) = ?", [$username])
                 ->update($update);
 
+            // 🔥 OPSIONAL: Copy langsung ke seluruh user berdasarkan filter jabatan (ceklis)
+            $rawCopyJabatans = $request->input('copy_jabatans');
+            $copyJabatans = is_string($rawCopyJabatans)
+                ? json_decode($rawCopyJabatans, true)
+                : $rawCopyJabatans;
+
+            $copiedCount = 0;
+            if (is_array($copyJabatans) && !empty($copyJabatans)) {
+                $copyMode = $request->input('copy_mode', 'all');
+                $copyUpdate = $update;
+
+                if ($copyMode === 'changed') {
+                    $rawChanged = $request->input('changed_akses');
+                    $changedAkses = is_string($rawChanged)
+                        ? json_decode($rawChanged, true)
+                        : $rawChanged;
+                    $copyUpdate = [];
+
+                    if (is_array($changedAkses)) {
+                        foreach ($changedAkses as $key => $val) {
+                            if (in_array($key, $ignore)) continue;
+                            if (!in_array($key, $columns)) continue;
+                            $copyUpdate[$key] = ($val === 'true') ? 1 : 0;
+                        }
+                    }
+                }
+
+                if (!empty($copyUpdate)) {
+                    $targetUsernames = DB::table('user as u')
+                        ->selectRaw("TRIM(CAST(AES_DECRYPT(u.id_user,'nur') AS CHAR(50))) as username_asli")
+                        ->leftJoin('petugas as p', function ($join) {
+                            $join->on('p.nip', '=', DB::raw("TRIM(CAST(AES_DECRYPT(u.id_user,'nur') AS CHAR(50)))"));
+                        })
+                        ->leftJoin('dokter as d', function ($join) {
+                            $join->on('d.kd_dokter', '=', DB::raw("TRIM(CAST(AES_DECRYPT(u.id_user,'nur') AS CHAR(50)))"));
+                        })
+                        ->leftJoin('jabatan as j', 'p.kd_jbtn', '=', 'j.kd_jbtn')
+                        ->leftJoin('spesialis as s', 'd.kd_sps', '=', 's.kd_sps')
+                        ->whereIn(DB::raw("TRIM(COALESCE(NULLIF(TRIM(s.nm_sps), ''), NULLIF(TRIM(j.nm_jbtn), ''), '-'))"), $copyJabatans)
+                        ->pluck('username_asli')
+                        ->filter(function ($u) use ($username) {
+                            return $u !== '' && $u !== $username;
+                        })
+                        ->unique()
+                        ->values()
+                        ->all();
+
+                    foreach (array_chunk($targetUsernames, 100) as $chunk) {
+                        DB::table('user')
+                            ->whereIn(DB::raw("TRIM(CAST(AES_DECRYPT(id_user,'nur') AS CHAR(50)))"), $chunk)
+                            ->update($copyUpdate);
+                    }
+
+                    $copiedCount = count($targetUsernames);
+                } else {
+                    return response()->json([
+                        'status' => true,
+                        'message' => 'Akses user berhasil disimpan, namun tidak ada perubahan akses baru untuk diterapkan ke jabatan terpilih.'
+                    ]);
+                }
+            }
+
+            $msg = 'Akses berhasil disimpan';
+            if (is_array($copyJabatans) && !empty($copyJabatans)) {
+                $modeLabel = ($request->input('copy_mode', 'all') === 'changed')
+                    ? 'perubahan akses'
+                    : 'seluruh hak akses';
+                $msg = "Akses berhasil disimpan dan {$modeLabel} berhasil diterapkan ke {$copiedCount} user lain pada " . count($copyJabatans) . " jabatan terpilih.";
+            }
+
             return response()->json([
                 'status' => true,
-                'message' => 'Akses berhasil disimpan'
+                'message' => $msg
             ]);
 
         } catch (\Throwable $e) {
@@ -294,7 +364,8 @@ class User extends Controller
         $data = DB::table('user as u')
             ->selectRaw("
                 COALESCE(d.nm_dokter, p.nama) as nama_petugas,
-                TRIM(CAST(AES_DECRYPT(u.id_user,'nur') AS CHAR(50))) as username_asli
+                TRIM(CAST(AES_DECRYPT(u.id_user,'nur') AS CHAR(50))) as username_asli,
+                TRIM(COALESCE(NULLIF(TRIM(s.nm_sps), ''), NULLIF(TRIM(j.nm_jbtn), ''), '-')) as jabatan
             ")
             ->leftJoin('petugas as p', function ($join) {
                 $join->on('p.nip', '=', DB::raw("TRIM(CAST(AES_DECRYPT(u.id_user,'nur') AS CHAR(50)))"));
@@ -302,6 +373,8 @@ class User extends Controller
             ->leftJoin('dokter as d', function ($join) {
                 $join->on('d.kd_dokter', '=', DB::raw("TRIM(CAST(AES_DECRYPT(u.id_user,'nur') AS CHAR(50)))"));
             })
+            ->leftJoin('jabatan as j', 'p.kd_jbtn', '=', 'j.kd_jbtn')
+            ->leftJoin('spesialis as s', 'd.kd_sps', '=', 's.kd_sps')
             ->orderByRaw('COALESCE(d.nm_dokter, p.nama)')
             ->get();
         return response()->json(['status' => true, 'data' => $data]);

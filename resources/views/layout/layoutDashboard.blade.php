@@ -1762,6 +1762,12 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
+                                    <a href="{{ url('laporan-operasi') }}" class="nav-link" target="_blank">
+                                        <i class="fas fa-procedures nav-icon text-danger"></i>
+                                        <p>Laporan Operasi</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
                                     <a href="{{ url('rm/diagnosa') }}" class="nav-link" target="_blank">
                                         <i class="fas fa-stethoscope nav-icon text-warning"></i>
                                         <p>Diagnosa Pasien</p>

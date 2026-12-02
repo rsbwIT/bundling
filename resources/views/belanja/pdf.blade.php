@@ -87,7 +87,9 @@
                 <th>Nama Barang</th>
                 <th>Kategori</th>
                 <th>Dasar</th>
+                <th>Harga Beli</th>
                 <th>Jual</th>
+                <th>Jual (+35%)</th>
                 <th>Diskon</th>
                 <th>Besar<br>Diskon</th>
                 <th>Satuan</th>
@@ -108,8 +110,10 @@
                     <td class="text-center">{{ $row['kode_brng'] }}</td>
                     <td>{{ $row['nama_brng'] }}</td>
                     <td>{{ $row['kategori_nama'] ?? '-' }}</td>
+                    <td class="text-right">{{ number_format($row['dasar'], 0, ',', '.') }}</td>
                     <td class="text-right">{{ number_format($row['harga_beli'], 0, ',', '.') }}</td>
                     <td class="text-right">{{ number_format($row['ralan'], 0, ',', '.') }}</td>
+                    <td class="text-right text-bold">{{ number_format($row['harga_jual_35'], 0, ',', '.') }}</td>
                     <td class="text-right">{{ number_format($row['dis'] ?? 0, 0, ',', '.') }}%</td>
                     <td class="text-right">{{ number_format($row['besardis'] ?? 0, 0, ',', '.') }}</td>
                     <td class="text-center">{{ $row['kode_sat'] }}</td>
@@ -126,7 +130,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="20" class="text-center">Tidak ada data untuk filter ini.</td>
+                    <td colspan="{{ 16 + count($selectedBangsal ?? []) }}" class="text-center">Tidak ada data untuk filter ini.</td>
                 </tr>
             @endforelse
         </tbody>

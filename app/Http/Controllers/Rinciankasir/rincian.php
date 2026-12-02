@@ -166,9 +166,10 @@ class rincian extends Controller
     /**
      * AJAX endpoint untuk cek / refresh tarif E-Klaim
      */
-    public function cekEklaim($noRawat)
+    public function cekEklaim(Request $request, $noRawat = null)
     {
-        $noRawatDecoded = urldecode($noRawat);
+        $rawat = $noRawat ?: $request->input('no_rawat');
+        $noRawatDecoded = urldecode($rawat);
         $sep = DB::table('bridging_sep')->where('no_rawat', $noRawatDecoded)->first();
 
         if (!$sep || empty($sep->no_sep)) {

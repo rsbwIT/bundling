@@ -21,7 +21,7 @@ use App\Http\Controllers\Test\JasdokController;
 use App\Http\Controllers\JM\JMUmumController;
 use App\Http\Controllers\JM\JMBpjsController;
 use App\Http\Controllers\JM\JMAsuransiController;
-use App\Http\Controllers\JM\JmOkController;
+// use App\Http\Controllers\JM\JmOkController;
 use App\Http\Controllers\Bpjs\ListPasienRalan;
 use App\Http\Controllers\Bpjs\ListPasienRanap;
 use App\Http\Controllers\Bpjs\ListPasienRanap2;
@@ -206,7 +206,7 @@ Route::group(['middleware' => 'default'], function () {
         Route::get('/jm-bpjs/detail', [JMBpjsController::class, 'detail']);
         Route::get('/jm-asuransi', [JMAsuransiController::class, 'index']);
         Route::get('/jm-asuransi/detail', [JMAsuransiController::class, 'detail']);
-        Route::get('/jm-ok', [JmOkController::class, 'index']);
+        // Route::get('/jm-ok', [JmOkController::class, 'index']);
         Route::get('/test-delte', [TestController::class, 'TestDelete']);
         Route::get('/test-cari', [TestController::class, 'TestCari']);
         Route::get('/pdf-tindakan', [PdfTindakanController::class, 'index'])->name('pdf-tindakan');
@@ -836,6 +836,9 @@ Route::group(['middleware' => 'default'], function () {
         Route::put('/jadwal-operasi/{no_rawat}', [JadwalOperasi::class, 'update'])->name('jadwal.operasi.update');
         Route::delete('/jadwal-operasi/{no_rawat}', [JadwalOperasi::class, 'destroy'])->name('jadwal.operasi.destroy');
 
+        // 🔹 Laporan Operasi
+        Route::get('/laporan-operasi', [\App\Http\Controllers\RM\LaporanOperasiController::class, 'index'])->name('rm.laporan-operasi');
+
         // KROSCEK PASIEN
         Route::get('/kroscek-pasien', [KroscekPasien::class, 'index'])->name('kroscek.pasien.view');
 
@@ -917,11 +920,14 @@ Route::group(['middleware' => 'default'], function () {
         Route::get('/surat-keterangan-vaksin', [Listnama::class, 'suratKeteranganVaksin'])->name('surat.keterangan-vaksin');
         Route::get('/rincian-kasir', [rincian::class, 'show'])->name('rincian.show');
         Route::post('/rincian-kasir/simpan-pembayaran-cob', [rincian::class, 'simpanPembayaranCob'])->name('rincian.simpan-pembayaran-cob');
-        Route::get('/rincian-kasir/cek-eklaim/{no_rawat}', [rincian::class, 'cekEklaim'])->name('rincian.cek-eklaim');
         Route::get('/list-nama-kasir', [listnamakasir::class, 'index'])->name('rincian.listnama');
         Route::get('/mapping-penjamin-kasir', [MappingPenjaminKasirController::class, 'index'])->name('rincian.mapping-penjamin');
         Route::post('/mapping-penjamin-kasir/update', [MappingPenjaminKasirController::class, 'update'])->name('rincian.mapping-penjamin.update');
     });
+
+    // Public API rincian-kasir untuk Khanza / bridging
+    Route::get('/rincian-kasir/cek-eklaim-query', [rincian::class, 'cekEklaim'])->name('rincian.cek-eklaim-query');
+    Route::get('/rincian-kasir/cek-eklaim/{no_rawat}', [rincian::class, 'cekEklaim'])->name('rincian.cek-eklaim')->where('no_rawat', '.*');
     // diplay
     Route::get('/display', [AntrianPoli::class, 'display']);
     Route::get('/display-petugas', [AntrianPendaftaran::class, 'DisplayPetugas']);

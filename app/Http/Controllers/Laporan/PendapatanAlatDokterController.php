@@ -85,6 +85,10 @@ class PendapatanAlatDokterController extends Controller
             WHERE (t.nm_perawatan LIKE '%alat%' OR t.nm_perawatan LIKE '%Alat%')
             AND t.nm_perawatan NOT LIKE '%ESWL%'
             AND t.nm_perawatan NOT LIKE '%USG%'
+            AND NOT (
+                d.nm_dokter LIKE '%Kristina Yuniasih%'
+                AND t.nm_perawatan LIKE '%Sewa Alat OK Mata Pterigium (RJ)%'
+            )
             AND (
                 (pj.png_jawab LIKE '%UMUM%' AND COALESCE(ni.tanggal, nj.tanggal) BETWEEN ? AND ?)
                 OR 

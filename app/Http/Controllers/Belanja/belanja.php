@@ -450,13 +450,18 @@ class Belanja extends Controller
             $nilai     = $kebutuhan * (float) $item->h_beli;
             $stokPrev  = (float) ($riwayatStok[$kode] ?? 0);
 
+            $hargaBeli   = (float) $item->h_beli;
+            $hargaJual35 = $hargaBeli + ($hargaBeli * 0.35);
+
             $rows[] = [
                 'kode_brng'       => $kode,
                 'nama_brng'       => $item->nama_brng,
                 'kategori_nama'   => $item->kategori_nama ?? null,
                 'golongan_nama'   => $item->golongan_nama ?? null,
                 'kode_sat'        => $item->kode_sat,
-                'harga_beli'      => (float) $item->h_beli,
+                'dasar'           => (float) $item->dasar,
+                'harga_beli'      => $hargaBeli,
+                'harga_jual_35'   => $hargaJual35,
                 'ralan'           => (float) $item->ralan,
                 'dis'             => $item->dis ?? null,
                 'besardis'        => $item->besardis ?? null,

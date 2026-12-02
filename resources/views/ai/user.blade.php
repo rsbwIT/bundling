@@ -97,7 +97,9 @@
                             </button>
                             <button type="button"
                                     class="btn btn-sm btn-warning lihatAkses"
-                                    data-id="{{ $item->username_asli }}" title="Edit Akses">
+                                    data-id="{{ $item->username_asli }}"
+                                    data-nama="{{ $item->nama_petugas ?? $item->username_asli }}"
+                                    title="Edit Akses">
                                 ⚙
                             </button>
                             <button type="button"
@@ -122,7 +124,7 @@
         <div class="modal-content">
 
             <div class="modal-header">
-                <h5 class="modal-title">Edit Akses User</h5>
+                <h5 class="modal-title">Edit Akses User <span id="labelEditAksesUser" class="ms-2"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
 
@@ -132,18 +134,63 @@
 
                 <div class="d-flex gap-2 mb-3">
                     <input type="text" id="cariAkses" class="form-control" placeholder="Cari akses...">
-                    <button type="button" id="checkAll" class="btn btn-success btn-sm">✔ All</button>
-                    <button type="button" id="uncheckAll" class="btn btn-danger btn-sm">✖ All</button>
+                    <button type="button" id="checkAll" class="btn btn-success btn-sm text-nowrap">✔ All</button>
+                    <button type="button" id="uncheckAll" class="btn btn-danger btn-sm text-nowrap">✖ All</button>
                 </div>
 
-                <div id="isiAkses">Loading...</div>
+                <div id="isiAkses" class="border rounded p-3 mb-3" style="max-height: 360px; overflow-y: auto; background: #fff;">Loading...</div>
+
+                {{-- COPY LANGSUNG KE JABATAN (FILTER CEKLIS) --}}
+                <div class="card border-primary shadow-sm">
+                    <div class="card-header bg-light py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="fw-bold text-primary small">
+                            <i class="fas fa-users-cog me-1"></i>
+                            Copy / Terapkan Langsung ke Seluruh User Berdasarkan Jabatan (Opsional)
+                        </div>
+                        <span class="badge bg-primary" id="badgeJabatanEditCount">0 jabatan (0 user) dipilih</span>
+                    </div>
+                    <div class="card-body py-2">
+                        <div class="d-flex flex-wrap align-items-center gap-3 mb-2 pb-2 border-bottom small">
+                            <span class="fw-bold text-muted">Mode Terapkan:</span>
+                            <div class="form-check form-check-inline mb-0">
+                                <input class="form-check-input" type="radio" name="copyModeEditAkses" id="copyModeAll" value="all" checked>
+                                <label class="form-check-label" for="copyModeAll">
+                                    Salin <strong>seluruh hak akses</strong> user ini
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline mb-0">
+                                <input class="form-check-input" type="radio" name="copyModeEditAkses" id="copyModeChanged" value="changed">
+                                <label class="form-check-label" for="copyModeChanged">
+                                    Hanya terapkan <strong>akses yang diubah saja</strong>
+                                    <span class="badge bg-warning text-dark ms-1" id="countChangedAkses">0 diubah</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="input-group input-group-sm mb-2">
+                            <input type="text" id="cariJabatanEdit" class="form-control" placeholder="Filter / cari nama jabatan (contoh: perawat, bidan)...">
+                            <button type="button" class="btn btn-outline-primary" id="btnCheckAllJabatanEdit">Pilih Semua</button>
+                            <button type="button" class="btn btn-outline-secondary" id="btnUncheckAllJabatanEdit">Reset</button>
+                        </div>
+
+                        <div id="listJabatanEdit" class="border rounded p-2" style="max-height: 155px; overflow-y: auto; background: #fafafa;">
+                            <div class="text-center py-2 text-muted small">
+                                <i class="fas fa-spinner fa-spin"></i> Memuat daftar jabatan...
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
             </div>
 
-            <div class="modal-footer">
-                <button type="button" class="btn btn-primary" id="btnSimpanAkses">
-                    Simpan
-                </button>
+            <div class="modal-footer d-flex justify-content-between align-items-center">
+                <small class="text-muted" id="hintSimpanEditAkses">Hanya menyimpan ke user yang sedang diedit.</small>
+                <div>
+                    <button type="button" class="btn btn-secondary me-1" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="btnSimpanAkses">
+                        <i class="fas fa-save me-1"></i> Simpan
+                    </button>
+                </div>
             </div>
 
         </div>
@@ -200,11 +247,26 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Pilih Satu atau Beberapa User Tujuan :</label>
-                    <div class="input-group mb-2">
-                        <input type="text" id="cariUserTujuan" class="form-control" placeholder="Cari nama atau username user tujuan...">
-                        <button type="button" class="btn btn-outline-secondary" id="btnCheckAllTujuan">Pilih Semua</button>
-                        <button type="button" class="btn btn-outline-secondary" id="btnUncheckAllTujuan">Batal Semua</button>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label fw-bold mb-0">Pilih Satu atau Beberapa User Tujuan :</label>
+                        <div class="small">
+                            <span class="badge bg-secondary me-1">Ditampilkan: <span id="countVisibleTujuan">0</span></span>
+                            <span class="badge bg-primary">Terpilih: <span id="countSelectedTujuan">0</span></span>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-5">
+                            <select id="filterJabatanTujuan" class="form-select">
+                                <option value="">-- Semua Jabatan --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="input-group">
+                                <input type="text" id="cariUserTujuan" class="form-control" placeholder="Cari nama, username, atau jabatan...">
+                                <button type="button" class="btn btn-outline-primary" id="btnCheckAllTujuan" title="Pilih semua user yang tampil">Pilih Semua</button>
+                                <button type="button" class="btn btn-outline-secondary" id="btnUncheckAllTujuan" title="Batal pilih user yang tampil">Batal</button>
+                            </div>
+                        </div>
                     </div>
                     <div id="listUserTujuan" class="border rounded p-2" style="max-height: 280px; overflow-y: auto; background: #fafafa;">
                         <div class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin"></i> Memuat daftar user...</div>
@@ -331,13 +393,130 @@ $(document).on('click','.btnLihatPassword',function(){
 });
 
 
-// OPEN MODAL
+// SHARED CACHE & HELPER
+let cacheListUser = null;
+
+function escapeHtmlUser(str) {
+    return $('<div>').text(str ?? '').html();
+}
+
+// OPEN MODAL EDIT AKSES
+let initialAksesEdit = {};
+
+function getChangedAksesEdit() {
+    let changed = {};
+    $('.akses-item').each(function(){
+        let key = $(this).data('key');
+        let currentVal = $(this).is(':checked') ? 'true' : 'false';
+        if (initialAksesEdit[key] !== currentVal) {
+            changed[key] = currentVal;
+        }
+    });
+    return changed;
+}
+
+function updateChangedAksesCount() {
+    let changedKeys = Object.keys(getChangedAksesEdit());
+    $('#countChangedAkses').text(changedKeys.length + ' diubah');
+}
+
+function updateJabatanEditCount() {
+    let checkedBoxes = $('.cb-jabatan-edit:checked');
+    let jbtnCount = checkedBoxes.length;
+    let userTotal = 0;
+    checkedBoxes.each(function(){
+        userTotal += parseInt($(this).data('count') || 0, 10);
+    });
+
+    $('#badgeJabatanEditCount').text(jbtnCount + ' jabatan (' + userTotal + ' user) dipilih');
+    if (jbtnCount > 0) {
+        $('#hintSimpanEditAkses').html(
+            '<span class="text-primary fw-bold"><i class="fas fa-info-circle me-1"></i>Akan disimpan ke user ini + diterapkan ke ' +
+            userTotal + ' user lain pada ' + jbtnCount + ' jabatan terpilih.</span>'
+        );
+    } else {
+        $('#hintSimpanEditAkses').text('Hanya menyimpan ke user yang sedang diedit.');
+    }
+}
+
+function renderJabatanEditList(excludeUser) {
+    let jabatanMap = {};
+    cacheListUser.forEach(function(u){
+        if (u.username_asli === excludeUser) return;
+        let jbtn = (u.jabatan && u.jabatan.trim() !== '') ? u.jabatan.trim() : '-';
+        jabatanMap[jbtn] = (jabatanMap[jbtn] || 0) + 1;
+    });
+
+    let sortedJabatans = Object.keys(jabatanMap).sort(function(a, b){
+        if (a === '-') return 1;
+        if (b === '-') return -1;
+        return a.localeCompare(b, 'id');
+    });
+
+    if (sortedJabatans.length === 0) {
+        $('#listJabatanEdit').html('<div class="text-center py-2 text-muted small">Tidak ada jabatan user lain tersedia.</div>');
+        updateJabatanEditCount();
+        return;
+    }
+
+    let html = '<div class="row g-1">';
+    sortedJabatans.forEach(function(j, idx){
+        let label = (j === '-') ? 'Tanpa Jabatan' : j;
+        let cnt = jabatanMap[j];
+        html += `
+            <div class="col-md-4 col-sm-6 item-jabatan-edit">
+                <div class="form-check">
+                    <input class="form-check-input cb-jabatan-edit"
+                           type="checkbox"
+                           value="${escapeHtmlUser(j)}"
+                           data-label="${escapeHtmlUser(label)}"
+                           data-count="${cnt}"
+                           id="cb_jbtn_edit_${idx}">
+                    <label class="form-check-label small w-100" for="cb_jbtn_edit_${idx}" style="cursor: pointer;">
+                        ${escapeHtmlUser(label)} <span class="text-muted">(${cnt})</span>
+                    </label>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+
+    $('#listJabatanEdit').html(html);
+    updateJabatanEditCount();
+}
+
+function loadJabatanEditList(excludeUser) {
+    $('#cariJabatanEdit').val('');
+    if (cacheListUser) {
+        renderJabatanEditList(excludeUser);
+    } else {
+        $('#listJabatanEdit').html('<div class="text-center py-2 text-muted small"><i class="fas fa-spinner fa-spin"></i> Memuat daftar jabatan...</div>');
+        $.get('/ai/user/list', function(res){
+            if (res.status && res.data) {
+                cacheListUser = res.data;
+                renderJabatanEditList(excludeUser);
+            } else {
+                $('#listJabatanEdit').html('<div class="text-center py-2 text-danger small">Gagal memuat daftar jabatan</div>');
+            }
+        }).fail(function(){
+            $('#listJabatanEdit').html('<div class="text-center py-2 text-danger small">Koneksi gagal memuat daftar jabatan</div>');
+        });
+    }
+}
+
 $(document).on('click','.lihatAkses',function(){
 
     let id = $(this).data('id');
+    let nama = $(this).data('nama') || id;
 
     $('#id_user').val(id);
-    $('#isiAkses').html('Loading...');
+    $('#labelEditAksesUser').html('<span class="badge bg-info text-dark">' + escapeHtmlUser(nama) + ' (' + escapeHtmlUser(id) + ')</span>');
+    $('#cariAkses').val('');
+    $('#copyModeAll').prop('checked', true);
+    $('#btnSimpanAkses').prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan');
+    $('#isiAkses').html('<div class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin"></i> Memuat hak akses...</div>');
+
+    loadJabatanEditList(id);
 
     $.get('/ai/user/akses/' + id, function(res){
 
@@ -346,10 +525,12 @@ $(document).on('click','.lihatAkses',function(){
             return;
         }
 
+        initialAksesEdit = {};
         let html = '<div class="row">';
 
         Object.keys(res.akses).forEach(function(key){
 
+            initialAksesEdit[key] = res.akses[key];
             let checked = res.akses[key] === 'true' ? 'checked' : '';
 
             html += `
@@ -359,9 +540,10 @@ $(document).on('click','.lihatAkses',function(){
                         <input type="checkbox"
                                class="form-check-input akses-item"
                                data-key="${key}"
+                               id="akses_cb_${key}"
                                ${checked}>
 
-                        <label class="form-check-label">${key}</label>
+                        <label class="form-check-label" for="akses_cb_${key}" style="cursor: pointer;">${key}</label>
 
                     </div>
                 </div>
@@ -371,6 +553,7 @@ $(document).on('click','.lihatAkses',function(){
         html += '</div>';
 
         $('#isiAkses').html(html);
+        updateChangedAksesCount();
         modalAkses.show();
     });
 });
@@ -385,23 +568,79 @@ $(document).on('keyup','#cariAkses',function(){
     });
 });
 
+// TRACK PERUBAHAN AKSES
+$(document).on('change', '.akses-item', updateChangedAksesCount);
 
 // CHECK ALL
 $('#checkAll').click(function(){
-    $('.akses-item').prop('checked', true);
+    $('.item-akses:visible .akses-item').prop('checked', true);
+    updateChangedAksesCount();
 });
 
 $('#uncheckAll').click(function(){
-    $('.akses-item').prop('checked', false);
+    $('.item-akses:visible .akses-item').prop('checked', false);
+    updateChangedAksesCount();
+});
+
+// FILTER & CEKLIS JABATAN DI MODAL EDIT AKSES
+$(document).on('keyup', '#cariJabatanEdit', function(){
+    let k = $(this).val().toLowerCase().trim();
+    $('.item-jabatan-edit').each(function(){
+        $(this).toggle($(this).text().toLowerCase().includes(k));
+    });
+});
+$(document).on('change', '.cb-jabatan-edit', updateJabatanEditCount);
+$('#btnCheckAllJabatanEdit').click(function(){
+    $('.item-jabatan-edit:visible .cb-jabatan-edit').prop('checked', true);
+    updateJabatanEditCount();
+});
+$('#btnUncheckAllJabatanEdit').click(function(){
+    $('.cb-jabatan-edit').prop('checked', false);
+    updateJabatanEditCount();
 });
 
 
-// 🔥 SIMPAN (FIX FINAL TANPA JSON)
+// 🔥 SIMPAN (FIX FINAL TANPA JSON + SUPPORT COPY KE JABATAN TERPILIH)
 $('#btnSimpanAkses').click(function(){
+
+    let selectedJabatans = [];
+    let selectedLabels = [];
+    let totalTargetUsers = 0;
+
+    $('.cb-jabatan-edit:checked').each(function(){
+        selectedJabatans.push($(this).val());
+        selectedLabels.push($(this).data('label') + ' (' + $(this).data('count') + ')');
+        totalTargetUsers += parseInt($(this).data('count') || 0, 10);
+    });
+
+    let copyMode = $('input[name="copyModeEditAkses"]:checked').val() || 'all';
+    let changedAkses = getChangedAksesEdit();
+
+    if (selectedJabatans.length > 0) {
+        if (copyMode === 'changed' && Object.keys(changedAkses).length === 0) {
+            alert('Mode "Hanya terapkan akses yang diubah saja" dipilih, tetapi belum ada akses yang diubah.');
+            return;
+        }
+
+        let modeText = copyMode === 'changed'
+            ? 'HANYA ' + Object.keys(changedAkses).length + ' akses yang diubah'
+            : 'SELURUH hak akses user ini';
+
+        let konfirmasi = 'Anda yakin ingin menyimpan dan menerapkan ' + modeText +
+            ' ke ' + totalTargetUsers + ' user lain pada jabatan berikut?\n\n- ' +
+            selectedLabels.join('\n- ');
+
+        if (!confirm(konfirmasi)) {
+            return;
+        }
+    }
 
     let formData = {
         _token: $('meta[name="csrf-token"]').attr('content'),
-        id_user: $('#id_user').val()
+        id_user: $('#id_user').val(),
+        copy_mode: copyMode,
+        copy_jabatans: JSON.stringify(selectedJabatans),
+        changed_akses: JSON.stringify(changedAkses)
     };
 
     $('.akses-item').each(function(){
@@ -410,17 +649,25 @@ $('#btnSimpanAkses').click(function(){
         formData[`akses[${key}]`] = $(this).is(':checked') ? 'true' : 'false';
     });
 
+    let btn = $(this);
+    btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Menyimpan...');
+
     $.ajax({
         url:'/ai/user/akses/update',
         type:'POST',
         data: formData,
         success:function(res){
             alert(res.message);
-            if(res.status) modalAkses.hide();
+            if(res.status) {
+                modalAkses.hide();
+            } else {
+                btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan');
+            }
         },
         error:function(xhr){
             console.log(xhr.responseText);
             alert("ERROR:\n" + xhr.responseText);
+            btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan');
         }
     });
 
@@ -479,25 +726,76 @@ $(document).on('click', '.btnHapusUser', function(){
 });
 
 // SALIN / COPY AKSES
-let cacheListUser = null;
+function updateSelectedCountTujuan() {
+    $('#countSelectedTujuan').text($('.cb-user-tujuan:checked').length);
+}
+
+function populateFilterJabatanTujuan(excludeUser) {
+    let jabatanMap = {};
+    cacheListUser.forEach(function(u){
+        if(u.username_asli === excludeUser) return;
+        let jbtn = (u.jabatan && u.jabatan.trim() !== '') ? u.jabatan.trim() : '-';
+        jabatanMap[jbtn] = (jabatanMap[jbtn] || 0) + 1;
+    });
+
+    let sortedJabatans = Object.keys(jabatanMap).sort(function(a, b){
+        if(a === '-') return 1;
+        if(b === '-') return -1;
+        return a.localeCompare(b, 'id');
+    });
+
+    let optHtml = '<option value="">-- Semua Jabatan --</option>';
+    sortedJabatans.forEach(function(j){
+        let label = (j === '-') ? 'Tanpa Jabatan' : j;
+        optHtml += `<option value="${escapeHtmlUser(j)}">${escapeHtmlUser(label)} (${jabatanMap[j]})</option>`;
+    });
+    $('#filterJabatanTujuan').html(optHtml);
+}
+
+function filterUserTujuan() {
+    let k = $('#cariUserTujuan').val().toLowerCase().trim();
+    let jbtnFilter = $('#filterJabatanTujuan').val();
+    let visibleCount = 0;
+
+    $('.item-user-tujuan').each(function(){
+        let txt = $(this).text().toLowerCase();
+        let itemJbtn = $(this).attr('data-jabatan') || '-';
+
+        let matchKeyword = !k || txt.includes(k);
+        let matchJabatan = !jbtnFilter || itemJbtn === jbtnFilter;
+
+        let isVisible = matchKeyword && matchJabatan;
+        $(this).toggle(isVisible);
+        if(isVisible) visibleCount++;
+    });
+
+    $('#countVisibleTujuan').text(visibleCount);
+    updateSelectedCountTujuan();
+}
+
 $(document).on('click', '.btnSalinAkses', function(){
     let fromUser = $(this).data('id');
     let fromNama = $(this).data('nama');
 
     $('#copy_from_user').val(fromUser);
-    $('#label_from_user').html(fromNama + ' <span class="badge bg-secondary font-monospace">' + fromUser + '</span>');
+    $('#label_from_user').html(escapeHtmlUser(fromNama) + ' <span class="badge bg-secondary font-monospace">' + escapeHtmlUser(fromUser) + '</span>');
     $('#cariUserTujuan').val('');
+    $('#filterJabatanTujuan').html('<option value="">-- Semua Jabatan --</option>');
+    $('#countVisibleTujuan').text('0');
+    $('#countSelectedTujuan').text('0');
     $('#btnProsesCopyAkses').prop('disabled', false).html('<i class="fas fa-check-circle me-1"></i> Terapkan Salin Akses');
 
     modalSalinAkses.show();
 
     if(cacheListUser) {
+        populateFilterJabatanTujuan(fromUser);
         renderListUserTujuan(fromUser);
     } else {
         $('#listUserTujuan').html('<div class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin"></i> Memuat daftar user...</div>');
         $.get('/ai/user/list', function(res){
             if(res.status && res.data){
                 cacheListUser = res.data;
+                populateFilterJabatanTujuan(fromUser);
                 renderListUserTujuan(fromUser);
             } else {
                 $('#listUserTujuan').html('<div class="text-center py-3 text-danger">Gagal memuat daftar user</div>');
@@ -514,12 +812,17 @@ function renderListUserTujuan(excludeUser){
     cacheListUser.forEach(function(u){
         if(u.username_asli === excludeUser) return; // jangan tampilkan user sumber itu sendiri
         count++;
+        let jbtn = (u.jabatan && u.jabatan.trim() !== '') ? u.jabatan.trim() : '-';
+        let jbtnLabel = (jbtn === '-') ? 'Tanpa Jabatan' : jbtn;
         html += `
-            <div class="form-check item-user-tujuan py-1 border-bottom">
-                <input class="form-check-input cb-user-tujuan" type="checkbox" value="${u.username_asli}" id="cb_user_${count}">
-                <label class="form-check-label w-100 cursor-pointer" for="cb_user_${count}">
-                    <strong>${u.nama_petugas ?? u.username_asli}</strong>
-                    <span class="text-muted small ms-1 font-monospace">(${u.username_asli})</span>
+            <div class="form-check item-user-tujuan py-1 border-bottom" data-jabatan="${escapeHtmlUser(jbtn)}">
+                <input class="form-check-input cb-user-tujuan" type="checkbox" value="${escapeHtmlUser(u.username_asli)}" id="cb_user_${count}">
+                <label class="form-check-label w-100 cursor-pointer d-flex justify-content-between align-items-center" for="cb_user_${count}">
+                    <span>
+                        <strong>${escapeHtmlUser(u.nama_petugas ?? u.username_asli)}</strong>
+                        <span class="text-muted small ms-1 font-monospace">(${escapeHtmlUser(u.username_asli)})</span>
+                    </span>
+                    <span class="badge bg-light text-dark border ms-2">${escapeHtmlUser(jbtnLabel)}</span>
                 </label>
             </div>
         `;
@@ -529,23 +832,22 @@ function renderListUserTujuan(excludeUser){
         html = '<div class="text-center py-3 text-muted">Tidak ada user tujuan lain yang tersedia.</div>';
     }
     $('#listUserTujuan').html(html);
+    filterUserTujuan();
 }
 
-// FILTER PENCARIAN USER TUJUAN
-$(document).on('keyup', '#cariUserTujuan', function(){
-    let k = $(this).val().toLowerCase();
-    $('.item-user-tujuan').each(function(){
-        let txt = $(this).text().toLowerCase();
-        $(this).toggle(txt.includes(k));
-    });
-});
+// FILTER PENCARIAN & JABATAN USER TUJUAN
+$(document).on('keyup', '#cariUserTujuan', filterUserTujuan);
+$(document).on('change', '#filterJabatanTujuan', filterUserTujuan);
+$(document).on('change', '.cb-user-tujuan', updateSelectedCountTujuan);
 
-// CHECK / UNCHECK ALL TUJUAN
+// CHECK / UNCHECK ALL TUJUAN (HANYA YANG TAMPIL / SESUAI FILTER)
 $('#btnCheckAllTujuan').click(function(){
     $('.item-user-tujuan:visible .cb-user-tujuan').prop('checked', true);
+    updateSelectedCountTujuan();
 });
 $('#btnUncheckAllTujuan').click(function(){
     $('.item-user-tujuan:visible .cb-user-tujuan').prop('checked', false);
+    updateSelectedCountTujuan();
 });
 
 // PROSES SUBMIT COPY AKSES

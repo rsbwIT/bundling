@@ -676,7 +676,9 @@ body{ background:#f1f5f9; }
                 <th>Kategori</th>
                 <th>Golongan</th>
                 <th>Dasar</th>
+                <th>Harga Beli</th>
                 <th>Harga Jual</th>
+                <th>Harga Jual (+35%)</th>
                 <th>Diskon</th>
                 <th>Besar Diskon</th>
                 <th>Satuan</th>
@@ -699,8 +701,10 @@ body{ background:#f1f5f9; }
                     <td>{{ $row['supplier_names'] ?: '-' }}</td>
                     <td>{{ $row['kategori_nama'] ?? '-' }}</td>
                     <td>{{ $row['golongan_nama'] ?? '-' }}</td>
+                    <td class="cell-number">{{ number_format($row['dasar'], 0, ',', '.') }}</td>
                     <td class="cell-number">{{ number_format($row['harga_beli'], 0, ',', '.') }}</td>
                     <td class="cell-number">{{ number_format($row['ralan'], 0, ',', '.') }}</td>
+                    <td class="cell-number" style="color: #0f766e;">{{ number_format($row['harga_jual_35'], 0, ',', '.') }}</td>
                     <td class="cell-number">{{ number_format($row['dis'] ?? 0, 0, ',', '.') }}%</td>
                     <td class="cell-number">{{ number_format($row['besardis'] ?? 0, 0, ',', '.') }}</td>
                     <td>{{ $row['kode_sat'] }}</td>
@@ -730,7 +734,7 @@ body{ background:#f1f5f9; }
                     @endforeach
                 </tr>
             @empty
-                <tr><td colspan="20" class="text-center text-muted py-4">Tidak ada data untuk filter ini.</td></tr>
+                <tr><td colspan="{{ 18 + count($selectedBangsal ?? []) }}" class="text-center text-muted py-4">Tidak ada data untuk filter ini.</td></tr>
             @endforelse
             </tbody>
         </table>
