@@ -1768,6 +1768,12 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
+                                    <a href="{{ url('persetujuan-penolakan-tindakan') }}" class="nav-link" target="_blank">
+                                        <i class="fas fa-file-signature nav-icon text-primary"></i>
+                                        <p>Persetujuan Tindakan</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
                                     <a href="{{ url('rm/diagnosa') }}" class="nav-link" target="_blank">
                                         <i class="fas fa-stethoscope nav-icon text-warning"></i>
                                         <p>Diagnosa Pasien</p>

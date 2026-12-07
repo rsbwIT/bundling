@@ -839,6 +839,9 @@ Route::group(['middleware' => 'default'], function () {
         // 🔹 Laporan Operasi
         Route::get('/laporan-operasi', [\App\Http\Controllers\RM\LaporanOperasiController::class, 'index'])->name('rm.laporan-operasi');
 
+        // 🔹 Persetujuan / Penolakan Tindakan
+        Route::get('/persetujuan-penolakan-tindakan', [\App\Http\Controllers\RM\PersetujuanPenolakanTindakanController::class, 'index'])->name('rm.persetujuan-penolakan-tindakan');
+
         // KROSCEK PASIEN
         Route::get('/kroscek-pasien', [KroscekPasien::class, 'index'])->name('kroscek.pasien.view');
 
