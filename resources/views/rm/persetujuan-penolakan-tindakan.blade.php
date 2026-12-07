@@ -200,22 +200,25 @@
         </div>
 
         <div class="card-body">
-            {{-- 5 KARTU RINGKASAN (CLICKABLE FILTER) --}}
+            {{-- 3 KARTU RINGKASAN (CLICKABLE FILTER) --}}
+            @php
+                $modeLabel = $currentStatusLanjut === 'Ranap' ? 'Rawat Inap' : 'Rawat Jalan';
+            @endphp
             <div class="row mb-3">
-                <div class="col-lg col-md-4 col-sm-6 mb-2">
-                    <a href="{{ url('/persetujuan-penolakan-tindakan') . '?' . http_build_query($paramsResetCards) }}"
-                        class="stat-card {{ empty($currentStatusBuat) && empty($currentStatusLanjut) ? 'active-total' : '' }}">
+                <div class="col-md-4 mb-2">
+                    <a href="{{ url('/persetujuan-penolakan-tindakan') . '?' . http_build_query($paramsNoBuat) }}"
+                        class="stat-card {{ empty($currentStatusBuat) ? 'active-total' : '' }}">
                         <div>
-                            <div class="stat-title">Total Pasien</div>
-                            <div class="stat-value text-primary">{{ number_format($totalAll, 0, ',', '.') }}</div>
-                            <small class="text-muted">Semua data</small>
+                            <div class="stat-title">Total Pasien ({{ $modeLabel }})</div>
+                            <div class="stat-value text-primary">{{ number_format($totalScope, 0, ',', '.') }}</div>
+                            <small class="text-muted">Klik tampilkan semua {{ strtolower($modeLabel) }}</small>
                         </div>
                         <div class="stat-icon badge-soft-primary">
-                            <i class="fas fa-users"></i>
+                            <i class="fas {{ $currentStatusLanjut === 'Ranap' ? 'fa-procedures' : 'fa-walking' }}"></i>
                         </div>
                     </a>
                 </div>
-                <div class="col-lg col-md-4 col-sm-6 mb-2">
+                <div class="col-md-4 mb-2">
                     <a href="{{ url('/persetujuan-penolakan-tindakan') . '?' . http_build_query(array_merge($paramsNoBuat, ['status_buat' => 'sudah'])) }}"
                         class="stat-card {{ $currentStatusBuat === 'sudah' ? 'active-sudah' : '' }}">
                         <div>
@@ -228,7 +231,7 @@
                         </div>
                     </a>
                 </div>
-                <div class="col-lg col-md-4 col-sm-6 mb-2">
+                <div class="col-md-4 mb-2">
                     <a href="{{ url('/persetujuan-penolakan-tindakan') . '?' . http_build_query(array_merge($paramsNoBuat, ['status_buat' => 'belum'])) }}"
                         class="stat-card {{ $currentStatusBuat === 'belum' ? 'active-belum' : '' }}">
                         <div>
@@ -238,32 +241,6 @@
                         </div>
                         <div class="stat-icon badge-soft-danger">
                             <i class="fas fa-exclamation-triangle"></i>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-lg col-md-6 col-sm-6 mb-2">
-                    <a href="{{ url('/persetujuan-penolakan-tindakan') . '?' . http_build_query(array_merge($paramsNoLanjut, ['status_lanjut' => $currentStatusLanjut === 'Ralan' ? '' : 'Ralan'])) }}"
-                        class="stat-card {{ $currentStatusLanjut === 'Ralan' ? 'active-ralan' : '' }}">
-                        <div>
-                            <div class="stat-title">Rawat Jalan</div>
-                            <div class="stat-value text-info">{{ number_format($totalRalan, 0, ',', '.') }}</div>
-                            <small class="text-muted">Klik filter Ralan</small>
-                        </div>
-                        <div class="stat-icon badge-soft-info">
-                            <i class="fas fa-walking"></i>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-lg col-md-6 col-sm-12 mb-2">
-                    <a href="{{ url('/persetujuan-penolakan-tindakan') . '?' . http_build_query(array_merge($paramsNoLanjut, ['status_lanjut' => $currentStatusLanjut === 'Ranap' ? '' : 'Ranap'])) }}"
-                        class="stat-card {{ $currentStatusLanjut === 'Ranap' ? 'active-ranap' : '' }}">
-                        <div>
-                            <div class="stat-title">Rawat Inap</div>
-                            <div class="stat-value text-success">{{ number_format($totalRanap, 0, ',', '.') }}</div>
-                            <small class="text-muted">Klik filter Ranap</small>
-                        </div>
-                        <div class="stat-icon badge-soft-success">
-                            <i class="fas fa-procedures"></i>
                         </div>
                     </a>
                 </div>
@@ -305,11 +282,21 @@
 
                     <div class="col-lg-3 col-md-6 mb-2">
                         <label class="filter-label">Jenis Perawatan (Ralan / Ranap)</label>
-                        <select name="status_lanjut" class="form-control form-filter-control">
-                            <option value="">Semua (Rawat Jalan &amp; Rawat Inap)</option>
-                            <option value="Ralan" {{ $currentStatusLanjut === 'Ralan' ? 'selected' : '' }}>Rawat Jalan (Ralan)</option>
-                            <option value="Ranap" {{ $currentStatusLanjut === 'Ranap' ? 'selected' : '' }}>Rawat Inap (Ranap)</option>
-                        </select>
+                        <div class="btn-group btn-group-sm w-100" role="group" aria-label="Jenis Perawatan">
+                            <input type="radio" class="d-none" name="status_lanjut" id="status_lanjut_ralan" value="Ralan"
+                                {{ $currentStatusLanjut === 'Ralan' ? 'checked' : '' }} onchange="this.form.submit()">
+                            <label class="btn {{ $currentStatusLanjut === 'Ralan' ? 'btn-info font-weight-bold' : 'btn-outline-info bg-white' }} btn-filter-action mb-0"
+                                for="status_lanjut_ralan" style="cursor: pointer;">
+                                <i class="fas fa-walking mr-1"></i>Rawat Jalan
+                            </label>
+
+                            <input type="radio" class="d-none" name="status_lanjut" id="status_lanjut_ranap" value="Ranap"
+                                {{ $currentStatusLanjut === 'Ranap' ? 'checked' : '' }} onchange="this.form.submit()">
+                            <label class="btn {{ $currentStatusLanjut === 'Ranap' ? 'btn-success font-weight-bold' : 'btn-outline-success bg-white' }} btn-filter-action mb-0"
+                                for="status_lanjut_ranap" style="cursor: pointer;">
+                                <i class="fas fa-procedures mr-1"></i>Rawat Inap
+                            </label>
+                        </div>
                     </div>
 
                     <div class="col-lg-3 col-md-6 mb-2">

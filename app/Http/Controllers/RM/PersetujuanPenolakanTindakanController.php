@@ -5,6 +5,8 @@ namespace App\Http\Controllers\RM;
 use App\Http\Controllers\Controller;
 use App\Services\CacheService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -25,25 +27,75 @@ class PersetujuanPenolakanTindakanController extends Controller
         $cariTindakan = $request->input('cariTindakan');
         $kdPenjamin = $request->input('kdPenjamin') ? array_filter(explode(',', $request->input('kdPenjamin'))) : [];
         $kdPoli = $request->input('kd_poli');
-        $statusLanjut = $request->input('status_lanjut');
+        $statusLanjut = $request->input('status_lanjut', 'Ralan');
+        if (!in_array($statusLanjut, ['Ralan', 'Ranap'], true)) {
+            $statusLanjut = 'Ralan';
+        }
         $statusBuat = $request->input('status_buat');
         $pernyataan = $request->input('pernyataan');
 
         $penjab = $this->cacheService->getPenjab();
-        $poliklinikList = DB::table('poliklinik')
-            ->select('kd_poli', 'nm_poli')
-            ->orderBy('nm_poli')
-            ->get();
 
-        // Cek kolom opsional di persetujuan_penolakan_tindakan agar kompatibel lintas versi Khanza
-        $pptColumns = Schema::getColumnListing('persetujuan_penolakan_tindakan');
-        $hasTanggal = in_array('tanggal', $pptColumns, true);
-        $hasNoPernyataan = in_array('no_pernyataan', $pptColumns, true);
-        $hasPernyataan = in_array('pernyataan', $pptColumns, true);
-        $hasKdDokter = in_array('kd_dokter', $pptColumns, true);
-        $hasPenerima = in_array('penerima_informasi', $pptColumns, true);
+        // Cache metadata & master agar tidak query INFORMATION_SCHEMA / master setiap request
+        $poliklinikList = Cache::remember('ppt.poliklinik_list', 3600, function () {
+            return DB::table('poliklinik')
+                ->select('kd_poli', 'nm_poli')
+                ->orderBy('nm_poli')
+                ->get();
+        });
 
-        // Base dari reg_periksa + LEFT JOIN persetujuan_penolakan_tindakan agar yang BELUM buat juga tampil
+        $schemaInfo = Cache::remember('ppt.schema_info', 3600, function () {
+            $pptColumns = Schema::getColumnListing('persetujuan_penolakan_tindakan');
+            return [
+                'hasTanggal' => in_array('tanggal', $pptColumns, true),
+                'hasNoPernyataan' => in_array('no_pernyataan', $pptColumns, true),
+                'hasPernyataan' => in_array('pernyataan', $pptColumns, true),
+                'hasKdDokter' => in_array('kd_dokter', $pptColumns, true),
+                'hasPenerima' => in_array('penerima_informasi', $pptColumns, true),
+                'hasFisioKunjungan' => Schema::hasTable('fisioterapi_kunjungan'),
+            ];
+        });
+
+        $hasTanggal = $schemaInfo['hasTanggal'];
+        $hasNoPernyataan = $schemaInfo['hasNoPernyataan'];
+        $hasPernyataan = $schemaInfo['hasPernyataan'];
+        $hasKdDokter = $schemaInfo['hasKdDokter'];
+        $hasPenerima = $schemaInfo['hasPenerima'];
+        $hasFisioKunjungan = $schemaInfo['hasFisioKunjungan'];
+
+        // Pre-fetch kode tindakan yang dikecualikan (cached 1 jam) agar EXISTS tidak perlu JOIN + NOT LIKE
+        $excludedCodes = Cache::remember('ppt.excluded_tindakan_codes_v1', 3600, function () {
+            $patterns = [
+                '%Jasa Periksa Dokter Spesialis%',
+                '%Jasa Periksa Dokter Sub Spesialis%',
+                '%Jasa Periksa Dokter Umum%',
+            ];
+
+            $ralanCodes = DB::table('jns_perawatan')
+                ->where(function ($q) use ($patterns) {
+                    foreach ($patterns as $p) {
+                        $q->orWhere('nm_perawatan', 'like', $p);
+                    }
+                })
+                ->pluck('kd_jenis_prw')
+                ->all();
+
+            $ranapCodes = DB::table('jns_perawatan_inap')
+                ->where(function ($q) use ($patterns) {
+                    foreach ($patterns as $p) {
+                        $q->orWhere('nm_perawatan', 'like', $p);
+                    }
+                })
+                ->pluck('kd_jenis_prw')
+                ->all();
+
+            return [
+                'ralan' => $ralanCodes,
+                'ranap' => $ranapCodes,
+            ];
+        });
+
+        // Base dari reg_periksa + filter status_lanjut langsung (Ralan atau Ranap) agar jauh lebih cepat
         $baseQuery = DB::table('reg_periksa')
             ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
             ->leftJoin('persetujuan_penolakan_tindakan', 'reg_periksa.no_rawat', '=', 'persetujuan_penolakan_tindakan.no_rawat')
@@ -57,89 +109,53 @@ class PersetujuanPenolakanTindakanController extends Controller
 
         $baseQuery
             ->whereBetween('reg_periksa.tgl_registrasi', [$tgl1, $tgl2])
-            ->where('reg_periksa.stts', '!=', 'Batal');
+            ->where('reg_periksa.stts', '!=', 'Batal')
+            ->where('reg_periksa.status_lanjut', $statusLanjut);
 
-        // Wajib memiliki tindakan (jns_perawatan / jns_perawatan_inap) atau sudah ada record persetujuan/penolakan
-        $baseQuery->where(function ($tind) use ($cariTindakan) {
+        // Hanya cek 3 tabel tindakan sesuai status_lanjut (Ralan -> rawat_jl_*, Ranap -> rawat_inap_*)
+        $isRanap = $statusLanjut === 'Ranap';
+        $tindTables = $isRanap
+            ? ['rawat_inap_dr', 'rawat_inap_pr', 'rawat_inap_drpr']
+            : ['rawat_jl_dr', 'rawat_jl_pr', 'rawat_jl_drpr'];
+        $jnsTable = $isRanap ? 'jns_perawatan_inap' : 'jns_perawatan';
+        $excludedForMode = $isRanap ? $excludedCodes['ranap'] : $excludedCodes['ralan'];
+
+        $baseQuery->where(function ($tind) use ($cariTindakan, $tindTables, $jnsTable, $excludedForMode) {
             if (empty($cariTindakan)) {
-                $tind->whereNotNull('persetujuan_penolakan_tindakan.no_rawat')
-                    ->orWhereExists(function ($s) {
-                        $s->select(DB::raw(1))->from('rawat_jl_dr')->whereColumn('rawat_jl_dr.no_rawat', 'reg_periksa.no_rawat');
-                    })
-                    ->orWhereExists(function ($s) {
-                        $s->select(DB::raw(1))->from('rawat_jl_pr')->whereColumn('rawat_jl_pr.no_rawat', 'reg_periksa.no_rawat');
-                    })
-                    ->orWhereExists(function ($s) {
-                        $s->select(DB::raw(1))->from('rawat_jl_drpr')->whereColumn('rawat_jl_drpr.no_rawat', 'reg_periksa.no_rawat');
-                    })
-                    ->orWhereExists(function ($s) {
-                        $s->select(DB::raw(1))->from('rawat_inap_dr')->whereColumn('rawat_inap_dr.no_rawat', 'reg_periksa.no_rawat');
-                    })
-                    ->orWhereExists(function ($s) {
-                        $s->select(DB::raw(1))->from('rawat_inap_pr')->whereColumn('rawat_inap_pr.no_rawat', 'reg_periksa.no_rawat');
-                    })
-                    ->orWhereExists(function ($s) {
-                        $s->select(DB::raw(1))->from('rawat_inap_drpr')->whereColumn('rawat_inap_drpr.no_rawat', 'reg_periksa.no_rawat');
+                $tind->whereNotNull('persetujuan_penolakan_tindakan.no_rawat');
+                foreach ($tindTables as $tbl) {
+                    $tind->orWhereExists(function ($s) use ($tbl, $excludedForMode) {
+                        $s->select(DB::raw(1))
+                            ->from($tbl)
+                            ->whereColumn("{$tbl}.no_rawat", 'reg_periksa.no_rawat');
+                        if (!empty($excludedForMode)) {
+                            $s->whereNotIn("{$tbl}.kd_jenis_prw", $excludedForMode);
+                        }
                     });
+                }
             } else {
                 $kw = "%{$cariTindakan}%";
-                $tind->where('persetujuan_penolakan_tindakan.tindakan', 'like', $kw)
-                    ->orWhereExists(function ($s) use ($kw) {
+                $tind->where('persetujuan_penolakan_tindakan.tindakan', 'like', $kw);
+                foreach ($tindTables as $tbl) {
+                    $tind->orWhereExists(function ($s) use ($tbl, $jnsTable, $kw) {
                         $s->select(DB::raw(1))
-                            ->from('rawat_jl_dr as t')
-                            ->join('jns_perawatan as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                            ->whereColumn('t.no_rawat', 'reg_periksa.no_rawat')
-                            ->where('jp.nm_perawatan', 'like', $kw);
-                    })
-                    ->orWhereExists(function ($s) use ($kw) {
-                        $s->select(DB::raw(1))
-                            ->from('rawat_jl_pr as t')
-                            ->join('jns_perawatan as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                            ->whereColumn('t.no_rawat', 'reg_periksa.no_rawat')
-                            ->where('jp.nm_perawatan', 'like', $kw);
-                    })
-                    ->orWhereExists(function ($s) use ($kw) {
-                        $s->select(DB::raw(1))
-                            ->from('rawat_jl_drpr as t')
-                            ->join('jns_perawatan as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                            ->whereColumn('t.no_rawat', 'reg_periksa.no_rawat')
-                            ->where('jp.nm_perawatan', 'like', $kw);
-                    })
-                    ->orWhereExists(function ($s) use ($kw) {
-                        $s->select(DB::raw(1))
-                            ->from('rawat_inap_dr as t')
-                            ->join('jns_perawatan_inap as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                            ->whereColumn('t.no_rawat', 'reg_periksa.no_rawat')
-                            ->where('jp.nm_perawatan', 'like', $kw);
-                    })
-                    ->orWhereExists(function ($s) use ($kw) {
-                        $s->select(DB::raw(1))
-                            ->from('rawat_inap_pr as t')
-                            ->join('jns_perawatan_inap as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                            ->whereColumn('t.no_rawat', 'reg_periksa.no_rawat')
-                            ->where('jp.nm_perawatan', 'like', $kw);
-                    })
-                    ->orWhereExists(function ($s) use ($kw) {
-                        $s->select(DB::raw(1))
-                            ->from('rawat_inap_drpr as t')
-                            ->join('jns_perawatan_inap as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
+                            ->from("{$tbl} as t")
+                            ->join("{$jnsTable} as jp", 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
                             ->whereColumn('t.no_rawat', 'reg_periksa.no_rawat')
                             ->where('jp.nm_perawatan', 'like', $kw);
                     });
+                }
             }
         });
 
-        // Syarat khusus Poliklinik Rehabilitasi Medik (Ralan): hanya ambil kunjungan pertama yang ketemu dokter (fisioterapi_kunjungan.kunjungan = 1)
-        if (Schema::hasTable('fisioterapi_kunjungan')) {
+        // Syarat khusus Poliklinik Rehabilitasi Medik (hanya perlu dicek saat Ralan)
+        if (!$isRanap && $hasFisioKunjungan) {
             $baseQuery->where(function ($q) {
-                $q->where(function ($nonRehab) {
-                    $nonRehab->where('reg_periksa.status_lanjut', 'Ranap')
-                        ->orWhere(function ($poli) {
-                            $poli->where(function ($nm) {
-                                $nm->whereNull('poliklinik.nm_poli')
-                                    ->orWhere('poliklinik.nm_poli', 'not like', '%Rehabilitasi Medik%');
-                            })->whereNotIn('reg_periksa.kd_poli', ['FIS', 'FISI']);
-                        });
+                $q->where(function ($poli) {
+                    $poli->where(function ($nm) {
+                        $nm->whereNull('poliklinik.nm_poli')
+                            ->orWhere('poliklinik.nm_poli', 'not like', '%Rehabilitasi Medik%');
+                    })->whereNotIn('reg_periksa.kd_poli', ['FIS', 'FISI']);
                 })->orWhereExists(function ($sub) {
                     $sub->select(DB::raw(1))
                         ->from('fisioterapi_kunjungan as fk')
@@ -193,24 +209,18 @@ class PersetujuanPenolakanTindakanController extends Controller
             });
         }
 
-        // Ringkasan Total, Ralan, Ranap
-        $summaryRawat = (clone $baseQuery)
-            ->selectRaw("
-                COUNT(*) as total_all,
-                SUM(CASE WHEN reg_periksa.status_lanjut = 'Ralan' THEN 1 ELSE 0 END) as total_ralan,
-                SUM(CASE WHEN reg_periksa.status_lanjut = 'Ranap' THEN 1 ELSE 0 END) as total_ranap
-            ")
-            ->first();
-
-        // Ringkasan Sudah Buat vs Belum Buat (mengikuti filter status_lanjut jika dipilih)
+        // 1 query ringkasan saja (sekaligus dipakai sebagai total pagination agar tidak double COUNT)
         $summaryBuat = (clone $baseQuery)
-            ->when(!empty($statusLanjut), fn($q) => $q->where('reg_periksa.status_lanjut', $statusLanjut))
             ->selectRaw("
                 COUNT(*) as total_scope,
                 SUM(CASE WHEN persetujuan_penolakan_tindakan.no_rawat IS NOT NULL THEN 1 ELSE 0 END) as total_sudah,
                 SUM(CASE WHEN persetujuan_penolakan_tindakan.no_rawat IS NULL THEN 1 ELSE 0 END) as total_belum
             ")
             ->first();
+
+        $totalScope = (int) ($summaryBuat->total_scope ?? 0);
+        $totalSudah = (int) ($summaryBuat->total_sudah ?? 0);
+        $totalBelum = (int) ($summaryBuat->total_belum ?? 0);
 
         $selects = [
             'reg_periksa.no_rawat',
@@ -221,15 +231,17 @@ class PersetujuanPenolakanTindakanController extends Controller
             'reg_periksa.status_lanjut',
             'penjab.png_jawab',
             'poliklinik.nm_poli',
-            DB::raw("(
-                SELECT b.nm_bangsal
-                FROM kamar_inap ki
-                JOIN kamar k ON ki.kd_kamar = k.kd_kamar
-                JOIN bangsal b ON k.kd_bangsal = b.kd_bangsal
-                WHERE ki.no_rawat = reg_periksa.no_rawat
-                ORDER BY ki.tgl_masuk DESC, ki.jam_masuk DESC
-                LIMIT 1
-            ) as nm_bangsal"),
+            $isRanap
+                ? DB::raw("(
+                    SELECT b.nm_bangsal
+                    FROM kamar_inap ki
+                    JOIN kamar k ON ki.kd_kamar = k.kd_kamar
+                    JOIN bangsal b ON k.kd_bangsal = b.kd_bangsal
+                    WHERE ki.no_rawat = reg_periksa.no_rawat
+                    ORDER BY ki.tgl_masuk DESC, ki.jam_masuk DESC
+                    LIMIT 1
+                ) as nm_bangsal")
+                : DB::raw("NULL as nm_bangsal"),
             $hasKdDokter
                 ? DB::raw('COALESCE(dokter_ppt.nm_dokter, dokter_reg.nm_dokter) as nm_dokter')
                 : 'dokter_reg.nm_dokter',
@@ -262,66 +274,52 @@ class PersetujuanPenolakanTindakanController extends Controller
 
         $query = (clone $baseQuery)->select($selects);
 
-        if (!empty($statusLanjut)) {
-            $query->where('reg_periksa.status_lanjut', $statusLanjut);
-        }
-
         if ($statusBuat === 'sudah') {
             $query->whereNotNull('persetujuan_penolakan_tindakan.no_rawat');
+            $paginatorTotal = $totalSudah;
         } elseif ($statusBuat === 'belum') {
             $query->whereNull('persetujuan_penolakan_tindakan.no_rawat');
+            $paginatorTotal = $totalBelum;
+        } else {
+            $paginatorTotal = $totalScope;
         }
 
-        $results = $query
+        $perPage = 50;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+
+        $items = $query
             ->orderBy('reg_periksa.tgl_registrasi', 'desc')
             ->orderBy('reg_periksa.jam_reg', 'desc')
-            ->paginate(50)
-            ->withQueryString();
+            ->forPage($currentPage, $perPage)
+            ->get();
 
-        // Batch load daftar tindakan (jns_perawatan & jns_perawatan_inap) untuk baris yang tampil
-        $noRawatList = $results->pluck('no_rawat')->unique()->values()->all();
+        $results = new LengthAwarePaginator(
+            $items,
+            $paginatorTotal,
+            $perPage,
+            $currentPage,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
+
+        // Batch load daftar tindakan hanya dari 3 tabel sesuai status_lanjut
+        $noRawatList = $items->pluck('no_rawat')->unique()->values()->all();
         $tindakanMap = [];
 
         if (!empty($noRawatList)) {
-            $ralanDr = DB::table('rawat_jl_dr as t')
-                ->join('jns_perawatan as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                ->whereIn('t.no_rawat', $noRawatList)
-                ->select('t.no_rawat', 'jp.nm_perawatan');
+            $unionQuery = null;
+            foreach ($tindTables as $tbl) {
+                $q = DB::table("{$tbl} as t")
+                    ->join("{$jnsTable} as jp", 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
+                    ->whereIn('t.no_rawat', $noRawatList)
+                    ->select('t.no_rawat', 'jp.nm_perawatan');
 
-            $ralanPr = DB::table('rawat_jl_pr as t')
-                ->join('jns_perawatan as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                ->whereIn('t.no_rawat', $noRawatList)
-                ->select('t.no_rawat', 'jp.nm_perawatan');
+                $unionQuery = $unionQuery ? $unionQuery->unionAll($q) : $q;
+            }
 
-            $ralanDrPr = DB::table('rawat_jl_drpr as t')
-                ->join('jns_perawatan as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                ->whereIn('t.no_rawat', $noRawatList)
-                ->select('t.no_rawat', 'jp.nm_perawatan');
-
-            $ranapDr = DB::table('rawat_inap_dr as t')
-                ->join('jns_perawatan_inap as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                ->whereIn('t.no_rawat', $noRawatList)
-                ->select('t.no_rawat', 'jp.nm_perawatan');
-
-            $ranapPr = DB::table('rawat_inap_pr as t')
-                ->join('jns_perawatan_inap as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                ->whereIn('t.no_rawat', $noRawatList)
-                ->select('t.no_rawat', 'jp.nm_perawatan');
-
-            $ranapDrPr = DB::table('rawat_inap_drpr as t')
-                ->join('jns_perawatan_inap as jp', 't.kd_jenis_prw', '=', 'jp.kd_jenis_prw')
-                ->whereIn('t.no_rawat', $noRawatList)
-                ->select('t.no_rawat', 'jp.nm_perawatan');
-
-            $allTindakan = $ralanDr
-                ->unionAll($ralanPr)
-                ->unionAll($ralanDrPr)
-                ->unionAll($ranapDr)
-                ->unionAll($ranapPr)
-                ->unionAll($ranapDrPr)
-                ->get();
-
-            foreach ($allTindakan as $row) {
+            foreach ($unionQuery->get() as $row) {
                 $tindakanMap[$row->no_rawat][$row->nm_perawatan] = ($tindakanMap[$row->no_rawat][$row->nm_perawatan] ?? 0) + 1;
             }
         }
@@ -343,12 +341,9 @@ class PersetujuanPenolakanTindakanController extends Controller
             'hasPernyataan' => $hasPernyataan,
             'hasNoPernyataan' => $hasNoPernyataan,
             'hasPenerima' => $hasPenerima,
-            'totalAll' => (int) ($summaryRawat->total_all ?? 0),
-            'totalRalan' => (int) ($summaryRawat->total_ralan ?? 0),
-            'totalRanap' => (int) ($summaryRawat->total_ranap ?? 0),
-            'totalScope' => (int) ($summaryBuat->total_scope ?? 0),
-            'totalSudah' => (int) ($summaryBuat->total_sudah ?? 0),
-            'totalBelum' => (int) ($summaryBuat->total_belum ?? 0),
+            'totalScope' => $totalScope,
+            'totalSudah' => $totalSudah,
+            'totalBelum' => $totalBelum,
         ]);
     }
 }
