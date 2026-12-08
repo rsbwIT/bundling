@@ -412,7 +412,7 @@
             <td>
                 <div>Bandar Lampung, {{ isset($pengkajian->tgl_verifikasi_dpjp) ? \Carbon\Carbon::parse($pengkajian->tgl_verifikasi_dpjp)->format('d-m-Y') : date('d-m-Y') }}</div>
                 <div style="font-weight: bold; margin-top: 4px;">Dokter DPJP / Verifikator</div>
-                <div class="underline-name">{{ $pengkajian->nama_dokter_dpjp ?? ($pasien->nm_dokter ?? '................................................') }}</div>
+                <div class="underline-name">{{ $dokterJiwa ?? 'dr. Lusiana Jeannette Ciptoyuwono, Sp.KJ' }}</div>
             </td>
             <td>
                 <div>Bandar Lampung, {{ isset($pengkajian->tgl_pengkajian_petugas) ? \Carbon\Carbon::parse($pengkajian->tgl_pengkajian_petugas)->format('d-m-Y') : date('d-m-Y') }}</div>

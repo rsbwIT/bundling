@@ -6,14 +6,55 @@
     /* Styling Card & Header */
     .card-laporan {
         border: none;
-        border-radius: 12px;
-        box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
         background: #ffffff;
+        overflow: hidden;
     }
     .card-laporan .card-header {
         background: #ffffff;
-        border-bottom: 1px solid #edf2f7;
-        padding: 16px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 18px 22px;
+        color: #0f172a;
+    }
+    .card-laporan .card-header::after {
+        display: none !important;
+    }
+    .card-laporan .card-header h5 {
+        color: #0f172a !important;
+        font-size: 1.08rem;
+        letter-spacing: -0.01em;
+    }
+    .card-laporan .card-header p {
+        color: #64748b !important;
+    }
+    .header-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: #fee2e2;
+        color: #dc2626;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+    .btn-header-copy {
+        background: #f0fdf4;
+        color: #15803d !important;
+        border: 1px solid #bbf7d0;
+        border-radius: 10px;
+        padding: 7px 14px;
+        font-weight: 600;
+        font-size: 12.5px;
+        transition: all 0.2s ease;
+    }
+    .btn-header-copy:hover {
+        background: #16a34a;
+        color: #ffffff !important;
+        border-color: #16a34a;
+        transform: translateY(-1px);
     }
 
     /* Summary Cards */
@@ -21,60 +62,81 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 16px;
-        border-radius: 10px;
+        padding: 15px 18px;
+        border-radius: 14px;
         border: 1px solid #e2e8f0;
         background: #ffffff;
         text-decoration: none !important;
-        transition: all 0.15s ease;
+        transition: all 0.2s ease;
+        height: 100%;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
     .stat-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
     }
-    .stat-card.active-total { border-color: #3b82f6; background: #eff6ff; }
-    .stat-card.active-sudah { border-color: #16a34a; background: #f0fdf4; }
-    .stat-card.active-belum { border-color: #dc2626; background: #fef2f2; }
+    .stat-card.active-total { border-color: #3b82f6; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%); box-shadow: 0 6px 16px rgba(59, 130, 246, 0.14); }
+    .stat-card.active-sudah { border-color: #16a34a; background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); box-shadow: 0 6px 16px rgba(22, 163, 74, 0.14); }
+    .stat-card.active-belum { border-color: #dc2626; background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%); box-shadow: 0 6px 16px rgba(220, 38, 38, 0.14); }
     .stat-card .stat-title {
-        font-size: 11.5px;
-        font-weight: 600;
+        font-size: 11px;
+        font-weight: 700;
         color: #64748b;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.5px;
     }
     .stat-card .stat-value {
-        font-size: 22px;
-        font-weight: 700;
+        font-size: 24px;
+        font-weight: 800;
         line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+        margin: 2px 0;
     }
     .stat-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 18px;
+        flex-shrink: 0;
     }
 
     /* Table Styling */
+    .table-wrap-modern {
+        max-height: 68vh;
+        overflow: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+    .table-laporan {
+        margin-bottom: 0;
+    }
     .table-laporan thead th {
-        background-color: #f8fafc;
-        color: #475569;
-        font-size: 11.5px;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
-        border-bottom: 2px solid #e2e8f0;
+        letter-spacing: 0.45px;
+        border-bottom: 2px solid #cbd5e1;
         vertical-align: middle;
-        padding: 10px 8px;
+        padding: 11px 9px;
+        white-space: nowrap;
     }
     .table-laporan tbody td {
         font-size: 12px;
         vertical-align: top;
-        padding: 9px 8px;
+        padding: 10px 9px;
         border-color: #e2e8f0;
         color: #334155;
+    }
+    .table-laporan tbody tr {
+        transition: background-color 0.12s ease;
     }
     .table-laporan tbody tr:hover {
         background-color: #f8fafc;
@@ -86,7 +148,7 @@
         background-color: #fee2e2;
     }
     .table-laporan tbody tr.row-belum-isi td:first-child {
-        border-left: 3px solid #dc2626;
+        border-left: 4px solid #dc2626;
     }
 
     /* Laporan Operasi Content Box */
@@ -100,7 +162,7 @@
         line-height: 1.5;
         background-color: #f8fafc;
         border: 1px solid #e2e8f0;
-        border-radius: 6px;
+        border-radius: 8px;
         padding: 8px 10px;
         color: #1e293b;
         max-height: 220px;
@@ -110,7 +172,7 @@
         min-width: 240px;
         background-color: #fef2f2;
         border: 1px dashed #fca5a5;
-        border-radius: 6px;
+        border-radius: 8px;
         padding: 10px 12px;
         color: #991b1b;
         font-size: 12px;
@@ -126,30 +188,81 @@
 
     /* Filter Form Controls */
     .filter-box {
-        background-color: #f8fafc;
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
         border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 14px 16px 8px 16px;
+        border-radius: 14px;
+        padding: 16px 18px 10px 18px;
     }
     .filter-label {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #64748b;
-        margin-bottom: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        margin-bottom: 5px;
         white-space: nowrap;
         display: block;
     }
     .form-filter-control {
-        height: 34px !important;
+        height: 36px !important;
         font-size: 12.5px;
+        border-radius: 9px !important;
+        border-color: #cbd5e1;
+        transition: all 0.15s ease;
+    }
+    .form-filter-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .input-group-sm .input-group-text {
+        border-radius: 9px 0 0 9px;
+        border-color: #cbd5e1;
+    }
+    .input-group-sm .form-filter-control {
+        border-radius: 0 9px 9px 0 !important;
     }
     .btn-filter-action {
-        height: 34px !important;
+        height: 36px !important;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-weight: 600;
         font-size: 12.5px;
+        border-radius: 9px !important;
+    }
+    .pill-switch {
+        display: flex;
+        align-items: center;
+        background: #e2e8f0;
+        border-radius: 999px;
+        padding: 3px;
+        height: 36px;
+        gap: 2px;
+    }
+    .pill-switch label {
+        flex: 1;
+        margin: 0;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        user-select: none;
+        white-space: nowrap;
+        padding: 0 10px;
+    }
+    .pill-switch label:hover {
+        color: #0f172a;
+    }
+    .pill-switch label.active {
+        background: #ffffff;
+        color: #0f172a;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
     }
 </style>
 @endpush
@@ -157,20 +270,6 @@
 @section('konten')
 <div class="container-fluid px-3 py-2">
     <div class="card card-laporan mb-3">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
-            <div>
-                <h5 class="font-weight-bold mb-1 text-dark">
-                    <i class="fas fa-procedures text-danger mr-2"></i>Laporan &amp; Monitoring Pengisian Operasi
-                </h5>
-                <p class="text-muted small mb-0">Data Booking Operasi vs Laporan Operasi untuk memantau template yang belum diisi</p>
-            </div>
-            <div class="mt-2 mt-md-0">
-                <button type="button" class="btn btn-sm btn-outline-success font-weight-bold" id="copyButton">
-                    <i class="fas fa-copy mr-1"></i> Salin Tabel
-                </button>
-            </div>
-        </div>
-
         <div class="card-body">
             {{-- RINGKASAN STATUS (CLICKABLE FILTER) --}}
             @php
@@ -254,26 +353,70 @@
 
                     <div class="col-lg-3 col-md-6 mb-2">
                         <label class="filter-label">Status Perawatan</label>
-                        <select name="status_lanjut" class="form-control form-filter-control">
-                            <option value="">Semua (Ralan &amp; Ranap)</option>
-                            <option value="Ralan" {{ request('status_lanjut', $statusLanjut) == 'Ralan' ? 'selected' : '' }}>Rawat Jalan (Ralan)</option>
-                            <option value="Ranap" {{ request('status_lanjut', $statusLanjut) == 'Ranap' ? 'selected' : '' }}>Rawat Inap (Ranap)</option>
-                        </select>
+                        @php
+                            $currentStatusLanjut = request('status_lanjut', $statusLanjut);
+                        @endphp
+                        <div class="pill-switch" role="group" aria-label="Status Perawatan">
+                            <input type="radio" class="d-none" name="status_lanjut" id="op_status_ranap" value="Ranap"
+                                {{ $currentStatusLanjut === 'Ranap' ? 'checked' : '' }} onchange="this.form.submit()">
+                            <label class="{{ $currentStatusLanjut === 'Ranap' ? 'active text-success' : '' }}" for="op_status_ranap">
+                                <i class="fas fa-procedures mr-1"></i>Rawat Inap
+                            </label>
+
+                            <input type="radio" class="d-none" name="status_lanjut" id="op_status_ralan" value="Ralan"
+                                {{ $currentStatusLanjut === 'Ralan' ? 'checked' : '' }} onchange="this.form.submit()">
+                            <label class="{{ $currentStatusLanjut === 'Ralan' ? 'active text-info' : '' }}" for="op_status_ralan">
+                                <i class="fas fa-walking mr-1"></i>Rawat Jalan
+                            </label>
+                        </div>
                     </div>
 
-                    <div class="col-lg-3 col-md-6 mb-2">
-                        <label class="filter-label">Tgl Booking Mulai</label>
+                    @if($currentStatusLanjut === 'Ranap')
+                        @php $curJenisTgl = $jenisTanggal ?? 'tgl_booking'; @endphp
+                        <div class="col-lg-3 col-md-6 mb-2">
+                            <label class="filter-label">Filter Tanggal Berdasarkan</label>
+                            <div class="pill-switch" role="group" aria-label="Filter Tanggal">
+                                <input type="radio" class="d-none" name="jenis_tanggal" id="op_tgl_booking" value="tgl_booking"
+                                    {{ $curJenisTgl === 'tgl_booking' ? 'checked' : '' }} onchange="this.form.submit()">
+                                <label class="{{ $curJenisTgl === 'tgl_booking' ? 'active text-primary' : '' }}" for="op_tgl_booking">
+                                    Booking
+                                </label>
+
+                                <input type="radio" class="d-none" name="jenis_tanggal" id="op_tgl_masuk" value="tgl_masuk"
+                                    {{ $curJenisTgl === 'tgl_masuk' ? 'checked' : '' }} onchange="this.form.submit()">
+                                <label class="{{ $curJenisTgl === 'tgl_masuk' ? 'active text-success' : '' }}" for="op_tgl_masuk">
+                                    Tgl Masuk
+                                </label>
+
+                                <input type="radio" class="d-none" name="jenis_tanggal" id="op_tgl_pulang" value="tgl_pulang"
+                                    {{ $curJenisTgl === 'tgl_pulang' ? 'checked' : '' }} onchange="this.form.submit()">
+                                <label class="{{ $curJenisTgl === 'tgl_pulang' ? 'active text-danger' : '' }}" for="op_tgl_pulang">
+                                    Tgl Pulang
+                                </label>
+                            </div>
+                        </div>
+                    @endif
+
+                    @php
+                        $labelTgl = match ($jenisTanggal ?? 'tgl_booking') {
+                            'tgl_masuk' => 'Tgl Masuk',
+                            'tgl_pulang' => 'Tgl Pulang',
+                            default => 'Tgl Booking',
+                        };
+                    @endphp
+                    <div class="{{ $currentStatusLanjut === 'Ranap' ? 'col-lg-2' : 'col-lg-3' }} col-md-6 mb-2">
+                        <label class="filter-label">{{ $labelTgl }} Mulai</label>
                         <input type="date" name="tgl1" class="form-control form-filter-control"
                             value="{{ request('tgl1', $tgl1) }}">
                     </div>
 
-                    <div class="col-lg-3 col-md-6 mb-2">
-                        <label class="filter-label">Tgl Booking Sampai</label>
+                    <div class="{{ $currentStatusLanjut === 'Ranap' ? 'col-lg-2' : 'col-lg-3' }} col-md-6 mb-2">
+                        <label class="filter-label">{{ $labelTgl }} Sampai</label>
                         <input type="date" name="tgl2" class="form-control form-filter-control"
                             value="{{ request('tgl2', $tgl2) }}">
                     </div>
 
-                    <div class="col-lg-3 col-md-6 mb-2">
+                    <div class="{{ $currentStatusLanjut === 'Ranap' ? 'col-lg-2' : 'col-lg-3' }} col-md-6 mb-2">
                         <label class="filter-label">Penjamin / Cara Bayar</label>
                         <button type="button"
                             class="btn btn-default bg-white border form-filter-control w-100 d-flex justify-content-between align-items-center"
@@ -346,19 +489,26 @@
                         <span class="badge badge-success ml-1">Filter: Sudah Diisi Template</span>
                     @endif
                 </div>
-                <div class="small text-muted">
-                    Periode Booking: <strong>{{ date('d-m-Y', strtotime($tgl1)) }}</strong> s.d <strong>{{ date('d-m-Y', strtotime($tgl2)) }}</strong>
+                <div class="d-flex align-items-center" style="gap: 10px;">
+                    <span class="small text-muted">
+                        Periode Booking: <strong>{{ date('d-m-Y', strtotime($tgl1)) }}</strong> s.d <strong>{{ date('d-m-Y', strtotime($tgl2)) }}</strong>
+                    </span>
+                    <button type="button" class="btn btn-sm btn-header-copy" id="copyButton">
+                        <i class="fas fa-copy mr-1"></i> Salin Tabel
+                    </button>
                 </div>
             </div>
 
             {{-- TABEL LAPORAN OPERASI --}}
-            <div class="table-responsive">
+            <div class="table-responsive table-wrap-modern">
                 <table class="table table-bordered table-hover table-laporan" id="tableToCopy">
                     <thead>
                         <tr class="text-center">
                             <th style="width: 40px;">No</th>
                             <th style="width: 120px;">Status Template</th>
                             <th style="width: 155px;">No. Rawat &amp; Pasien</th>
+                            <th style="width: 100px;">Tgl Masuk</th>
+                            <th style="width: 110px;">Tgl Pulang</th>
                             <th style="width: 190px;">Booking Operasi</th>
                             <th style="width: 150px;">Dokter Operator</th>
                             <th style="width: 170px;">Waktu &amp; Diagnosa</th>
@@ -411,6 +561,31 @@
                                     <small class="text-muted d-block mt-1">
                                         Reg: {{ date('d-m-Y', strtotime($item->tgl_registrasi)) }}
                                     </small>
+                                </td>
+
+                                {{-- TGL MASUK & TGL PULANG (RANAP) --}}
+                                @php
+                                    $kiInfo = $kamarInapMap[$item->no_rawat] ?? null;
+                                @endphp
+                                <td class="text-center text-nowrap">
+                                    @if($item->status_lanjut === 'Ranap' && !empty($kiInfo['tgl_masuk']))
+                                        {{ date('d-m-Y', strtotime($kiInfo['tgl_masuk'])) }}
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    @if($item->status_lanjut === 'Ranap')
+                                        @if(!empty($kiInfo['tgl_keluar']))
+                                            {{ date('d-m-Y', strtotime($kiInfo['tgl_keluar'])) }}
+                                        @elseif(!empty($kiInfo['masih_dirawat']))
+                                            <span class="badge badge-soft-warning px-2 py-1">Masih Dirawat</span>
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
                                 </td>
 
                                 {{-- BOOKING OPERASI --}}
@@ -507,7 +682,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-5 text-muted">
+                                <td colspan="9" class="text-center py-5 text-muted">
                                     <i class="fas fa-file-medical-alt fa-3x text-muted mb-3 d-block"></i>
                                     <h6 class="font-weight-bold">Data Booking / Laporan Operasi Tidak Ditemukan</h6>
                                     <p class="small text-muted mb-0">Silakan sesuaikan filter tanggal atau kata kunci pencarian Anda.</p>

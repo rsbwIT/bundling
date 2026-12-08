@@ -188,6 +188,12 @@ class PengkajianGangguanEmosionalController extends Controller
             $pengkajian->masalah_keperawatan = json_decode($pengkajian->masalah_keperawatan ?? '[]', true) ?: [];
         }
 
-        return view('pasienkamarinap.pengkajian_emosional.cetak', compact('setting', 'pasien', 'pengkajian'));
+        // Khusus cetakan Pengkajian Gangguan Emosional: hanya menggunakan dr. Lusi (Spesialis Jiwa)
+        $dokterJiwa = DB::table('dokter')
+            ->where('kd_dokter', 'D0000132')
+            ->orWhere('nm_dokter', 'like', '%Lusiana%')
+            ->value('nm_dokter') ?? 'dr. Lusiana Jeannette Ciptoyuwono, Sp.KJ';
+
+        return view('pasienkamarinap.pengkajian_emosional.cetak', compact('setting', 'pasien', 'pengkajian', 'dokterJiwa'));
     }
 }

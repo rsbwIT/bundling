@@ -31,6 +31,10 @@ class PersetujuanPenolakanTindakanController extends Controller
         if (!in_array($statusLanjut, ['Ralan', 'Ranap'], true)) {
             $statusLanjut = 'Ralan';
         }
+        $jenisTanggal = $request->input('jenis_tanggal', 'tgl_masuk');
+        if ($statusLanjut !== 'Ranap' || !in_array($jenisTanggal, ['tgl_masuk', 'tgl_pulang'], true)) {
+            $jenisTanggal = 'tgl_masuk';
+        }
         $statusBuat = $request->input('status_buat');
         $pernyataan = $request->input('pernyataan');
 
@@ -108,9 +112,27 @@ class PersetujuanPenolakanTindakanController extends Controller
         }
 
         $baseQuery
-            ->whereBetween('reg_periksa.tgl_registrasi', [$tgl1, $tgl2])
             ->where('reg_periksa.stts', '!=', 'Batal')
             ->where('reg_periksa.status_lanjut', $statusLanjut);
+
+        if ($statusLanjut === 'Ranap' && $jenisTanggal === 'tgl_pulang') {
+            $baseQuery->whereExists(function ($ki) use ($tgl1, $tgl2) {
+                $ki->select(DB::raw(1))
+                    ->from('kamar_inap')
+                    ->whereColumn('kamar_inap.no_rawat', 'reg_periksa.no_rawat')
+                    ->where('kamar_inap.tgl_keluar', '!=', '0000-00-00')
+                    ->whereBetween('kamar_inap.tgl_keluar', [$tgl1, $tgl2]);
+            });
+        } elseif ($statusLanjut === 'Ranap') {
+            $baseQuery->whereExists(function ($ki) use ($tgl1, $tgl2) {
+                $ki->select(DB::raw(1))
+                    ->from('kamar_inap')
+                    ->whereColumn('kamar_inap.no_rawat', 'reg_periksa.no_rawat')
+                    ->whereBetween('kamar_inap.tgl_masuk', [$tgl1, $tgl2]);
+            });
+        } else {
+            $baseQuery->whereBetween('reg_periksa.tgl_registrasi', [$tgl1, $tgl2]);
+        }
 
         // Hanya cek 3 tabel tindakan sesuai status_lanjut (Ralan -> rawat_jl_*, Ranap -> rawat_inap_*)
         $isRanap = $statusLanjut === 'Ranap';
@@ -307,6 +329,7 @@ class PersetujuanPenolakanTindakanController extends Controller
         // Batch load daftar tindakan hanya dari 3 tabel sesuai status_lanjut
         $noRawatList = $items->pluck('no_rawat')->unique()->values()->all();
         $tindakanMap = [];
+        $kamarInapMap = [];
 
         if (!empty($noRawatList)) {
             $unionQuery = null;
@@ -322,11 +345,35 @@ class PersetujuanPenolakanTindakanController extends Controller
             foreach ($unionQuery->get() as $row) {
                 $tindakanMap[$row->no_rawat][$row->nm_perawatan] = ($tindakanMap[$row->no_rawat][$row->nm_perawatan] ?? 0) + 1;
             }
+
+            // Batch load tanggal masuk & tanggal pulang untuk Rawat Inap
+            if ($isRanap) {
+                $kamarRows = DB::table('kamar_inap')
+                    ->whereIn('no_rawat', $noRawatList)
+                    ->select(
+                        'no_rawat',
+                        DB::raw('MIN(tgl_masuk) as tgl_masuk'),
+                        DB::raw("MAX(CASE WHEN tgl_keluar IS NOT NULL AND tgl_keluar != '0000-00-00' THEN tgl_keluar ELSE NULL END) as tgl_keluar"),
+                        DB::raw("SUM(CASE WHEN tgl_keluar IS NULL OR tgl_keluar = '0000-00-00' THEN 1 ELSE 0 END) as masih_dirawat")
+                    )
+                    ->groupBy('no_rawat')
+                    ->get();
+
+                foreach ($kamarRows as $kr) {
+                    $masihDirawat = (int) $kr->masih_dirawat > 0;
+                    $kamarInapMap[$kr->no_rawat] = [
+                        'tgl_masuk' => $kr->tgl_masuk,
+                        'tgl_keluar' => $masihDirawat ? null : $kr->tgl_keluar,
+                        'masih_dirawat' => $masihDirawat,
+                    ];
+                }
+            }
         }
 
         return view('rm.persetujuan-penolakan-tindakan', [
             'results' => $results,
             'tindakanMap' => $tindakanMap,
+            'kamarInapMap' => $kamarInapMap,
             'penjab' => $penjab,
             'poliklinikList' => $poliklinikList,
             'tgl1' => $tgl1,
@@ -336,6 +383,7 @@ class PersetujuanPenolakanTindakanController extends Controller
             'kdPenjamin' => $request->input('kdPenjamin', ''),
             'kdPoli' => $kdPoli,
             'statusLanjut' => $statusLanjut,
+            'jenisTanggal' => $jenisTanggal,
             'statusBuat' => $statusBuat,
             'pernyataan' => $pernyataan,
             'hasPernyataan' => $hasPernyataan,

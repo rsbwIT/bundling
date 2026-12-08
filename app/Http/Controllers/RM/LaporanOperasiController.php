@@ -22,7 +22,14 @@ class LaporanOperasiController extends Controller
         $tgl2 = $request->input('tgl2', date('Y-m-d'));
         $cariNomor = $request->input('cariNomor');
         $kdPenjamin = $request->input('kdPenjamin') ? array_filter(explode(',', $request->input('kdPenjamin'))) : [];
-        $statusLanjut = $request->input('status_lanjut');
+        $statusLanjut = $request->input('status_lanjut', 'Ranap');
+        if (!in_array($statusLanjut, ['Ralan', 'Ranap'], true)) {
+            $statusLanjut = 'Ranap';
+        }
+        $jenisTanggal = $request->input('jenis_tanggal', 'tgl_booking');
+        if ($statusLanjut !== 'Ranap' || !in_array($jenisTanggal, ['tgl_booking', 'tgl_masuk', 'tgl_pulang'], true)) {
+            $jenisTanggal = 'tgl_booking';
+        }
         $statusLaporan = $request->input('status_laporan');
         $statusBooking = $request->input('status_booking');
 
@@ -42,8 +49,26 @@ class LaporanOperasiController extends Controller
             })
             ->leftJoin('dokter as dokter_op', 'operasi.operator1', '=', 'dokter_op.kd_dokter')
             ->leftJoin('dokter as dokter_bo', 'booking_operasi.kd_dokter', '=', 'dokter_bo.kd_dokter')
-            ->leftJoin('dokter as dokter_reg', 'reg_periksa.kd_dokter', '=', 'dokter_reg.kd_dokter')
-            ->whereBetween('booking_operasi.tanggal', [$tgl1, $tgl2]);
+            ->leftJoin('dokter as dokter_reg', 'reg_periksa.kd_dokter', '=', 'dokter_reg.kd_dokter');
+
+        if ($statusLanjut === 'Ranap' && $jenisTanggal === 'tgl_masuk') {
+            $baseQuery->whereExists(function ($ki) use ($tgl1, $tgl2) {
+                $ki->select(DB::raw(1))
+                    ->from('kamar_inap')
+                    ->whereColumn('kamar_inap.no_rawat', 'booking_operasi.no_rawat')
+                    ->whereBetween('kamar_inap.tgl_masuk', [$tgl1, $tgl2]);
+            });
+        } elseif ($statusLanjut === 'Ranap' && $jenisTanggal === 'tgl_pulang') {
+            $baseQuery->whereExists(function ($ki) use ($tgl1, $tgl2) {
+                $ki->select(DB::raw(1))
+                    ->from('kamar_inap')
+                    ->whereColumn('kamar_inap.no_rawat', 'booking_operasi.no_rawat')
+                    ->where('kamar_inap.tgl_keluar', '!=', '0000-00-00')
+                    ->whereBetween('kamar_inap.tgl_keluar', [$tgl1, $tgl2]);
+            });
+        } else {
+            $baseQuery->whereBetween('booking_operasi.tanggal', [$tgl1, $tgl2]);
+        }
 
         if (!empty($kdPenjamin)) {
             $baseQuery->whereIn('reg_periksa.kd_pj', $kdPenjamin);
@@ -125,14 +150,41 @@ class LaporanOperasiController extends Controller
             ->paginate(50)
             ->withQueryString();
 
+        // Batch load tanggal masuk & tanggal pulang dari kamar_inap untuk pasien Ranap
+        $noRawatList = $results->pluck('no_rawat')->unique()->values()->all();
+        $kamarInapMap = [];
+        if (!empty($noRawatList)) {
+            $kamarRows = DB::table('kamar_inap')
+                ->whereIn('no_rawat', $noRawatList)
+                ->select(
+                    'no_rawat',
+                    DB::raw('MIN(tgl_masuk) as tgl_masuk'),
+                    DB::raw("MAX(CASE WHEN tgl_keluar IS NOT NULL AND tgl_keluar != '0000-00-00' THEN tgl_keluar ELSE NULL END) as tgl_keluar"),
+                    DB::raw("SUM(CASE WHEN tgl_keluar IS NULL OR tgl_keluar = '0000-00-00' THEN 1 ELSE 0 END) as masih_dirawat")
+                )
+                ->groupBy('no_rawat')
+                ->get();
+
+            foreach ($kamarRows as $kr) {
+                $masihDirawat = (int) $kr->masih_dirawat > 0;
+                $kamarInapMap[$kr->no_rawat] = [
+                    'tgl_masuk' => $kr->tgl_masuk,
+                    'tgl_keluar' => $masihDirawat ? null : $kr->tgl_keluar,
+                    'masih_dirawat' => $masihDirawat,
+                ];
+            }
+        }
+
         return view('rm.laporan-operasi', [
             'results' => $results,
+            'kamarInapMap' => $kamarInapMap,
             'penjab' => $penjab,
             'tgl1' => $tgl1,
             'tgl2' => $tgl2,
             'cariNomor' => $cariNomor,
             'kdPenjamin' => $request->input('kdPenjamin', ''),
             'statusLanjut' => $statusLanjut,
+            'jenisTanggal' => $jenisTanggal,
             'statusLaporan' => $statusLaporan,
             'statusBooking' => $statusBooking,
             'totalBooking' => (int) ($summary->total_booking ?? 0),
