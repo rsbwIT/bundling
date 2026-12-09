@@ -150,9 +150,29 @@ class LaporanOperasiController extends Controller
             ->paginate(50)
             ->withQueryString();
 
-        // Batch load tanggal masuk & tanggal pulang dari kamar_inap untuk pasien Ranap
+        // Daftar 14 berkas kelengkapan OK / Anestesi
+        $berkasOkList = [
+            'penilaian_pre_induksi'            => ['short' => 'Pre Induksi', 'label' => 'Pengkajian Pre Induksi'],
+            'checklist_pre_operasi'            => ['short' => 'CL Pre Op', 'label' => 'Check List Pre Operasi'],
+            'signin_sebelum_anestesi'          => ['short' => 'Sign-In', 'label' => 'Sign-In Sebelum Anestesi'],
+            'timeout_sebelum_insisi'           => ['short' => 'Time-Out', 'label' => 'Time-Out Sebelum Insisi'],
+            'signout_sebelum_menutup_luka'     => ['short' => 'Sign-Out', 'label' => 'Sign-Out Sebelum Menutup Luka'],
+            'penilaian_pre_operasi'            => ['short' => 'Pre Operasi', 'label' => 'Pengkajian Pre Operasi'],
+            'catatan_anestesi_sedasi'          => ['short' => 'Anestesi-Sedasi', 'label' => 'Catatan Anestesi-Sedasi'],
+            'penilaian_pre_anestesi'           => ['short' => 'Pre Anestesi', 'label' => 'Pengkajian Pre Anestesi'],
+            'checklist_kesiapan_anestesi'      => ['short' => 'Kesiapan Anestesi', 'label' => 'Check List Kesiapan Anestesi'],
+            'skor_aldrette_pasca_anestesi'     => ['short' => 'Aldrette', 'label' => 'Skor Aldrette Pasca Anestesi'],
+            'skor_steward_pasca_anestesi'      => ['short' => 'Steward', 'label' => 'Skor Steward Pasca Anestesi'],
+            'skor_bromage_pasca_anestesi'      => ['short' => 'Bromage', 'label' => 'Skor Bromage Pasca Anestesi'],
+            'catatan_pengkajian_paska_operasi' => ['short' => 'Paska Operasi', 'label' => 'Catatan Pengkajian Paska Operasi'],
+            'catatan_observasi_ruang_ok'       => ['short' => 'Obs Ruang OK', 'label' => 'Catatan Observasi Ruang Operasi'],
+        ];
+
+        // Batch load tanggal masuk & tanggal pulang dari kamar_inap + kelengkapan 14 berkas OK
         $noRawatList = $results->pluck('no_rawat')->unique()->values()->all();
         $kamarInapMap = [];
+        $kelengkapanOkMap = [];
+
         if (!empty($noRawatList)) {
             $kamarRows = DB::table('kamar_inap')
                 ->whereIn('no_rawat', $noRawatList)
@@ -173,11 +193,29 @@ class LaporanOperasiController extends Controller
                     'masih_dirawat' => $masihDirawat,
                 ];
             }
+
+            // 1 query UNION ALL untuk cek keberadaan 14 berkas OK sekaligus
+            $unionOk = null;
+            foreach (array_keys($berkasOkList) as $tbl) {
+                $q = DB::table($tbl)
+                    ->whereIn('no_rawat', $noRawatList)
+                    ->select('no_rawat', DB::raw("'{$tbl}' as form_key"))
+                    ->distinct();
+                $unionOk = $unionOk ? $unionOk->unionAll($q) : $q;
+            }
+
+            if ($unionOk) {
+                foreach ($unionOk->get() as $okRow) {
+                    $kelengkapanOkMap[$okRow->no_rawat][$okRow->form_key] = true;
+                }
+            }
         }
 
         return view('rm.laporan-operasi', [
             'results' => $results,
             'kamarInapMap' => $kamarInapMap,
+            'berkasOkList' => $berkasOkList,
+            'kelengkapanOkMap' => $kelengkapanOkMap,
             'penjab' => $penjab,
             'tgl1' => $tgl1,
             'tgl2' => $tgl2,

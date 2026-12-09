@@ -177,6 +177,152 @@
         color: #991b1b;
         font-size: 12px;
     }
+    /* Circular OK Status Badges + Progress Bar */
+    .cell-ok-status {
+        text-align: center;
+        vertical-align: middle !important;
+        padding: 6px 4px !important;
+    }
+    .ok-dot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: transform 0.15s ease;
+    }
+    .ok-dot:hover {
+        transform: scale(1.18);
+    }
+    .ok-dot.done {
+        background-color: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac;
+        box-shadow: 0 2px 5px rgba(22, 163, 74, 0.16);
+    }
+    .ok-dot.missing {
+        background: #fef2f2;
+        color: #ef4444;
+        border: 1px solid #fecaca;
+    }
+    .ok-progress-wrap {
+        min-width: 76px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .ok-progress-wrap:hover {
+        background-color: #eff6ff !important;
+    }
+    .ok-ring-svg {
+        width: 34px;
+        height: 34px;
+        transform: rotate(-90deg);
+    }
+    .ok-ring-bg {
+        fill: none;
+        stroke: #e2e8f0;
+        stroke-width: 3.5;
+    }
+    .ok-ring-val {
+        fill: none;
+        stroke-width: 3.5;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 0.35s ease;
+    }
+    .ok-ring-container {
+        position: relative;
+        width: 34px;
+        height: 34px;
+        margin: 0 auto 2px auto;
+    }
+    .ok-ring-text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 800;
+        color: #1e293b;
+    }
+    /* Quick client-side filter chips */
+    .quick-chip-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+    .quick-chip {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #475569;
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+    .quick-chip:hover {
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+    .quick-chip.active {
+        background: #0f172a;
+        color: #ffffff;
+        border-color: #0f172a;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+    /* Sleek custom scrollbar */
+    .table-wrap-modern::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    .table-wrap-modern::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 999px;
+    }
+    .table-wrap-modern::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+    }
+    .table-wrap-modern::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+    /* Phase Header Colors */
+    .th-phase-pre { background: #dbeafe !important; color: #1e40af !important; }
+    .th-phase-intra { background: #ede9fe !important; color: #5b21b6 !important; }
+    .th-phase-pasca { background: #ccfbf1 !important; color: #115e59 !important; }
+    .table-laporan thead tr:nth-child(2) th {
+        top: 38px;
+        font-size: 10px;
+        padding: 6px 6px;
+    }
+    /* Sticky Patient Column on Horizontal Scroll */
+    .table-laporan th.sticky-col-pasien,
+    .table-laporan td.sticky-col-pasien {
+        position: sticky;
+        left: 0;
+        z-index: 4;
+        background: #ffffff;
+        box-shadow: 3px 0 8px rgba(15, 23, 42, 0.06);
+    }
+    .table-laporan thead th.sticky-col-pasien {
+        z-index: 8;
+        background: #f1f5f9;
+    }
+    .table-laporan tbody tr.row-belum-isi td.sticky-col-pasien {
+        background: #fff5f5;
+    }
+    .table-laporan tbody tr:hover td.sticky-col-pasien {
+        background: #f8fafc;
+    }
+    .table-laporan tbody tr.row-belum-isi:hover td.sticky-col-pasien {
+        background: #fee2e2;
+    }
 
     /* Badges */
     .badge-soft-primary { background-color: #e0e7ff; color: #3730a3; }
@@ -479,19 +625,26 @@
                 </div>
             </form>
 
-            {{-- TOOLBAR INFO DATA --}}
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <div class="small text-muted">
-                    Menampilkan <strong>{{ $results->firstItem() ?? 0 }} - {{ $results->lastItem() ?? 0 }}</strong> dari <strong>{{ number_format($results->total(), 0, ',', '.') }}</strong> data
-                    @if($currentStatusLaporan === 'belum')
-                        <span class="badge badge-danger ml-1">Filter: Belum Diisi Template</span>
-                    @elseif($currentStatusLaporan === 'sudah')
-                        <span class="badge badge-success ml-1">Filter: Sudah Diisi Template</span>
-                    @endif
+            {{-- TOOLBAR INFO DATA + QUICK FILTER KELENGKAPAN --}}
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap: 10px;">
+                <div class="quick-chip-bar">
+                    <span class="small text-muted mr-1">
+                        <strong>{{ $results->firstItem() ?? 0 }}–{{ $results->lastItem() ?? 0 }}</strong> / {{ number_format($results->total(), 0, ',', '.') }}
+                    </span>
+                    <button type="button" class="quick-chip active" data-ok-filter="all">Semua</button>
+                    <button type="button" class="quick-chip" data-ok-filter="full">
+                        <i class="fas fa-check-circle text-success mr-1"></i>Lengkap 100%
+                    </button>
+                    <button type="button" class="quick-chip" data-ok-filter="partial">
+                        <i class="fas fa-adjust text-warning mr-1"></i>Sebagian
+                    </button>
+                    <button type="button" class="quick-chip" data-ok-filter="empty">
+                        <i class="fas fa-times-circle text-danger mr-1"></i>Belum Ada (0/14)
+                    </button>
                 </div>
                 <div class="d-flex align-items-center" style="gap: 10px;">
                     <span class="small text-muted">
-                        Periode Booking: <strong>{{ date('d-m-Y', strtotime($tgl1)) }}</strong> s.d <strong>{{ date('d-m-Y', strtotime($tgl2)) }}</strong>
+                        Periode: <strong>{{ date('d-m-Y', strtotime($tgl1)) }}</strong> s.d <strong>{{ date('d-m-Y', strtotime($tgl2)) }}</strong>
                     </span>
                     <button type="button" class="btn btn-sm btn-header-copy" id="copyButton">
                         <i class="fas fa-copy mr-1"></i> Salin Tabel
@@ -502,17 +655,49 @@
             {{-- TABEL LAPORAN OPERASI --}}
             <div class="table-responsive table-wrap-modern">
                 <table class="table table-bordered table-hover table-laporan" id="tableToCopy">
+                    @php
+                        $phaseGroups = [
+                            'pre' => [
+                                'label' => 'Pre-Operasi',
+                                'class' => 'th-phase-pre',
+                                'keys'  => ['penilaian_pre_induksi', 'checklist_pre_operasi', 'penilaian_pre_operasi', 'penilaian_pre_anestesi', 'checklist_kesiapan_anestesi'],
+                            ],
+                            'intra' => [
+                                'label' => 'Intra-Operasi',
+                                'class' => 'th-phase-intra',
+                                'keys'  => ['signin_sebelum_anestesi', 'timeout_sebelum_insisi', 'signout_sebelum_menutup_luka', 'catatan_anestesi_sedasi', 'catatan_observasi_ruang_ok'],
+                            ],
+                            'pasca' => [
+                                'label' => 'Pasca-Operasi',
+                                'class' => 'th-phase-pasca',
+                                'keys'  => ['skor_aldrette_pasca_anestesi', 'skor_steward_pasca_anestesi', 'skor_bromage_pasca_anestesi', 'catatan_pengkajian_paska_operasi'],
+                            ],
+                        ];
+                        $orderedOkKeys = array_merge($phaseGroups['pre']['keys'], $phaseGroups['intra']['keys'], $phaseGroups['pasca']['keys']);
+                    @endphp
                     <thead>
                         <tr class="text-center">
-                            <th style="width: 40px;">No</th>
-                            <th style="width: 120px;">Status Template</th>
-                            <th style="width: 155px;">No. Rawat &amp; Pasien</th>
-                            <th style="width: 100px;">Tgl Masuk</th>
-                            <th style="width: 110px;">Tgl Pulang</th>
-                            <th style="width: 190px;">Booking Operasi</th>
-                            <th style="width: 150px;">Dokter Operator</th>
-                            <th style="width: 170px;">Waktu &amp; Diagnosa</th>
-                            <th style="min-width: 320px;">Laporan Operasi (Template)</th>
+                            <th rowspan="2" style="width: 40px;">No</th>
+                            <th rowspan="2" style="width: 120px;">Status Template</th>
+                            <th rowspan="2" class="sticky-col-pasien" style="width: 165px;">No. Rawat &amp; Pasien</th>
+                            <th rowspan="2" style="width: 100px;">Tgl Masuk</th>
+                            <th rowspan="2" style="width: 110px;">Tgl Pulang</th>
+                            <th rowspan="2" style="width: 78px;">Skor OK</th>
+                            <th colspan="{{ count($phaseGroups['pre']['keys']) }}" class="{{ $phaseGroups['pre']['class'] }}">Pre-Operasi (5)</th>
+                            <th colspan="{{ count($phaseGroups['intra']['keys']) }}" class="{{ $phaseGroups['intra']['class'] }}">Intra-Operasi (5)</th>
+                            <th colspan="{{ count($phaseGroups['pasca']['keys']) }}" class="{{ $phaseGroups['pasca']['class'] }}">Pasca-Operasi (4)</th>
+                            <th rowspan="2" style="width: 190px;">Booking Operasi</th>
+                            <th rowspan="2" style="width: 150px;">Dokter Operator</th>
+                            <th rowspan="2" style="width: 170px;">Waktu &amp; Diagnosa</th>
+                            <th rowspan="2" style="min-width: 320px;">Laporan Operasi (Template)</th>
+                        </tr>
+                        <tr class="text-center">
+                            @foreach($phaseGroups as $pg)
+                                @foreach($pg['keys'] as $fKey)
+                                    @php $fMeta = $berkasOkList[$fKey] ?? ['short' => $fKey, 'label' => $fKey]; @endphp
+                                    <th class="{{ $pg['class'] }}" title="{{ $fMeta['label'] }}" style="min-width: 68px;">{{ $fMeta['short'] }}</th>
+                                @endforeach
+                            @endforeach
                         </tr>
                     </thead>
                     <tbody>
@@ -525,8 +710,14 @@
                                     'Proses Operasi' => 'badge-soft-info',
                                     default => 'badge-soft-warning',
                                 };
+                                $okStatusRow = $kelengkapanOkMap[$item->no_rawat] ?? [];
+                                $okCountRow = count($okStatusRow);
+                                $okTotalRow = count($orderedOkKeys);
+                                $okTier = $okCountRow >= $okTotalRow && $okTotalRow > 0
+                                    ? 'full'
+                                    : ($okCountRow > 0 ? 'partial' : 'empty');
                             @endphp
-                            <tr class="{{ !$isFilled ? 'row-belum-isi' : '' }}">
+                            <tr class="op-data-row {{ !$isFilled ? 'row-belum-isi' : '' }}" data-ok-tier="{{ $okTier }}">
                                 <td class="text-center font-weight-bold text-muted">{{ $results->firstItem() + $key }}</td>
 
                                 {{-- STATUS TEMPLATE --}}
@@ -546,7 +737,7 @@
                                 </td>
 
                                 {{-- NO RAWAT & PASIEN --}}
-                                <td>
+                                <td class="sticky-col-pasien">
                                     <div class="font-weight-bold text-primary">{{ $item->no_rawat }}</div>
                                     <div class="font-weight-bold text-dark mt-1">{{ $item->nm_pasien }}</div>
                                     <small class="text-muted d-block">RM: <strong>{{ $item->no_rkm_medis }}</strong></small>
@@ -587,6 +778,53 @@
                                         <span class="text-muted">-</span>
                                     @endif
                                 </td>
+
+                                {{-- 14 KOLOM KELENGKAPAN BERKAS OK --}}
+                                @php
+                                    $okStatus = $okStatusRow;
+                                    $totalForms = $okTotalRow;
+                                    $filledForms = $okCountRow;
+                                    $pct = $totalForms > 0 ? round(($filledForms / $totalForms) * 100) : 0;
+                                    $barColor = $pct >= 100 ? '#16a34a' : ($pct >= 50 ? '#f59e0b' : '#ef4444');
+                                    $txtColor = $pct >= 100 ? 'text-success' : ($pct >= 50 ? 'text-warning' : 'text-danger');
+                                    $circumference = 87.96; // 2 * pi * 14
+                                    $dashOffset = round($circumference * (1 - ($pct / 100)), 2);
+                                @endphp
+                                <td class="text-center align-middle ok-progress-wrap btn-inspect-ok"
+                                    title="Klik untuk melihat detail 14 berkas OK"
+                                    data-norawat="{{ $item->no_rawat }}"
+                                    data-pasien="{{ $item->nm_pasien }}"
+                                    data-dokter="{{ $item->nm_dokter ?? '-' }}"
+                                    data-pct="{{ $pct }}"
+                                    data-filled="{{ $filledForms }}"
+                                    data-total="{{ $totalForms }}"
+                                    data-status='@json($okStatus)'>
+                                    <div class="ok-ring-container">
+                                        <svg class="ok-ring-svg" viewBox="0 0 36 36">
+                                            <circle class="ok-ring-bg" cx="18" cy="18" r="14"></circle>
+                                            <circle class="ok-ring-val" cx="18" cy="18" r="14"
+                                                stroke="{{ $barColor }}"
+                                                stroke-dasharray="{{ $circumference }}"
+                                                stroke-dashoffset="{{ $dashOffset }}"></circle>
+                                        </svg>
+                                        <div class="ok-ring-text">{{ $pct }}%</div>
+                                    </div>
+                                    <div class="font-weight-bold {{ $txtColor }}" style="font-size: 10.5px;">
+                                        {{ $filledForms }}/{{ $totalForms }}
+                                    </div>
+                                </td>
+                                @foreach($orderedOkKeys as $fKey)
+                                    @php
+                                        $fMeta = $berkasOkList[$fKey] ?? ['label' => $fKey];
+                                        $ada = !empty($okStatus[$fKey]);
+                                    @endphp
+                                    <td class="cell-ok-status">
+                                        <span class="ok-dot {{ $ada ? 'done' : 'missing' }}"
+                                            title="{{ $fMeta['label'] }}: {{ $ada ? 'Terisi' : 'Belum Terisi' }}">
+                                            {{ $ada ? 'Terisi' : 'Belum Terisi' }}
+                                        </span>
+                                    </td>
+                                @endforeach
 
                                 {{-- BOOKING OPERASI --}}
                                 <td>
@@ -682,7 +920,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="text-center py-5 text-muted">
+                                <td colspan="{{ 10 + count($berkasOkList ?? []) }}" class="text-center py-5 text-muted">
                                     <i class="fas fa-file-medical-alt fa-3x text-muted mb-3 d-block"></i>
                                     <h6 class="font-weight-bold">Data Booking / Laporan Operasi Tidak Ditemukan</h6>
                                     <p class="small text-muted mb-0">Silakan sesuaikan filter tanggal atau kata kunci pencarian Anda.</p>
@@ -703,6 +941,27 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+</div>
+
+{{-- MODAL DETAIL KELENGKAPAN 14 BERKAS OK --}}
+<div class="modal fade" id="modalDetailOk" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-light border-bottom py-3 px-4">
+                <div>
+                    <h6 class="modal-title font-weight-bold text-dark mb-0" id="detailOkTitle">Detail Kelengkapan Berkas OK</h6>
+                    <small class="text-muted" id="detailOkSub">-</small>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4" id="detailOkBody"></div>
+            <div class="modal-footer bg-light py-2 px-4">
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Tutup</button>
+            </div>
         </div>
     </div>
 </div>
@@ -742,20 +1001,100 @@
                 copyTableToClipboard("tableToCopy");
             });
         }
+
+        // Quick client-side filter chips (Semua / Lengkap 100% / Sebagian / Belum Ada)
+        document.querySelectorAll('.quick-chip').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.quick-chip').forEach(function(b) { b.classList.remove('active'); });
+                this.classList.add('active');
+                var mode = this.getAttribute('data-ok-filter');
+                document.querySelectorAll('.op-data-row').forEach(function(tr) {
+                    var tier = tr.getAttribute('data-ok-tier');
+                    tr.style.display = (mode === 'all' || tier === mode) ? '' : 'none';
+                });
+            });
+        });
+
+        // Click Skor OK ring -> Modal Detail 14 Berkas OK
+        var phaseConfig = @json($phaseGroups);
+        var berkasMeta = @json($berkasOkList);
+        $(document).on('click', '.btn-inspect-ok', function() {
+            var noRawat = $(this).data('norawat');
+            var pasien = $(this).data('pasien');
+            var dokter = $(this).data('dokter');
+            var filled = $(this).data('filled');
+            var total = $(this).data('total');
+            var pct = $(this).data('pct');
+            var statusObj = $(this).data('status') || {};
+
+            $('#detailOkTitle').text(pasien + ' (' + noRawat + ')');
+            $('#detailOkSub').text('Operator: ' + dokter + '  •  Kelengkapan: ' + filled + '/' + total + ' (' + pct + '%)');
+
+            var html = '<div class="row">';
+            Object.keys(phaseConfig).forEach(function(pk) {
+                var pg = phaseConfig[pk];
+                html += '<div class="col-md-4 mb-3"><div class="border rounded p-2 h-100">';
+                html += '<div class="font-weight-bold small mb-2 pb-1 border-bottom">' + pg.label + '</div>';
+                pg.keys.forEach(function(fk) {
+                    var meta = berkasMeta[fk] || { label: fk };
+                    var ada = !!statusObj[fk];
+                    html += '<div class="d-flex justify-content-between align-items-center py-1 border-bottom" style="font-size: 11.5px;">';
+                    html += '<span class="pr-2">' + meta.label + '</span>';
+                    html += ada
+                        ? '<span class="badge badge-soft-success px-2 py-1">Lengkap</span>'
+                        : '<span class="badge badge-soft-danger px-2 py-1">Belum</span>';
+                    html += '</div>';
+                });
+                html += '</div></div>';
+            });
+            html += '</div>';
+
+            $('#detailOkBody').html(html);
+            $('#modalDetailOk').modal('show');
+        });
     });
 
     function copyTableToClipboard(tableId) {
         const table = document.getElementById(tableId);
         if (!table) return;
+
+        // Clone tabel supaya hasil paste ke Excel bersih (tanpa SVG, tanpa baris tersembunyi, ceklis hijau/merah jelas)
+        const clone = table.cloneNode(true);
+        clone.querySelectorAll('tbody tr').forEach(function(tr) {
+            if (tr.style.display === 'none') {
+                tr.remove();
+            }
+        });
+        clone.querySelectorAll('svg').forEach(function(svg) {
+            svg.remove();
+        });
+        clone.querySelectorAll('.ok-dot.done').forEach(function(el) {
+            el.setAttribute('style', 'color:#15803d; font-weight:bold;');
+            el.textContent = 'Terisi';
+        });
+        clone.querySelectorAll('.ok-dot.missing').forEach(function(el) {
+            el.setAttribute('style', 'color:#dc2626; font-weight:bold;');
+            el.textContent = 'Belum Terisi';
+        });
+
+        const tempWrap = document.createElement('div');
+        tempWrap.style.position = 'fixed';
+        tempWrap.style.left = '-99999px';
+        tempWrap.style.top = '0';
+        tempWrap.appendChild(clone);
+        document.body.appendChild(tempWrap);
+
         const range = document.createRange();
-        range.selectNode(table);
+        range.selectNode(clone);
         window.getSelection().removeAllRanges();
         window.getSelection().addRange(range);
         try {
             document.execCommand("copy");
             window.getSelection().removeAllRanges();
+            document.body.removeChild(tempWrap);
             alert("Tabel laporan operasi berhasil disalin ke clipboard!");
         } catch (err) {
+            document.body.removeChild(tempWrap);
             console.error("Gagal menyalin tabel:", err);
             alert("Gagal menyalin tabel. Silakan gunakan shortcut Ctrl+C.");
         }
