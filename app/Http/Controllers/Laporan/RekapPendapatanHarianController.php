@@ -27,15 +27,72 @@ class RekapPendapatanHarianController extends Controller
         };
 
         $setting = \Illuminate\Support\Facades\DB::table('setting')->first();
+        $rekapBulananUmum = $kdPj === 'UMU' ? $this->getRekapBulananUmum($tgl1, $tgl2) : null;
 
         if ($statusLanjut === 'SEMUA') {
             $dataRekapRanap = $this->getRekapData($tgl1, $tgl2, $kdPj, 'Ranap');
             $dataRekapRalan = $this->getRekapData($tgl1, $tgl2, $kdPj, 'Ralan');
-            return view('laporan.rekappendapatanharian', compact('tgl1', 'tgl2', 'kdPj', 'statusLanjut', 'penjaminLabel', 'dataRekapRanap', 'dataRekapRalan', 'setting'));
+            return view('laporan.rekappendapatanharian', compact('tgl1', 'tgl2', 'kdPj', 'statusLanjut', 'penjaminLabel', 'dataRekapRanap', 'dataRekapRalan', 'setting', 'rekapBulananUmum'));
         } else {
             $dataRekap = $this->getRekapData($tgl1, $tgl2, $kdPj, $statusLanjut);
-            return view('laporan.rekappendapatanharian', compact('tgl1', 'tgl2', 'kdPj', 'statusLanjut', 'penjaminLabel', 'dataRekap', 'setting'));
+            return view('laporan.rekappendapatanharian', compact('tgl1', 'tgl2', 'kdPj', 'statusLanjut', 'penjaminLabel', 'dataRekap', 'setting', 'rekapBulananUmum'));
         }
+    }
+
+    /**
+     * Rekap Pendapatan Umum per bulan berdasarkan pembayaran kasir (detail_nota_inap, detail_nota_jalan, penjualan)
+     * agar 100% cocok dengan lembar REKAP PENDAPATAN UMUM.
+     */
+    private function getRekapBulananUmum(string $tgl1, string $tgl2): array
+    {
+        $inap = DB::table('detail_nota_inap as dni')
+            ->join('nota_inap as ni', 'ni.no_rawat', '=', 'dni.no_rawat')
+            ->join('reg_periksa as rp', 'rp.no_rawat', '=', 'ni.no_rawat')
+            ->whereBetween('ni.tanggal', [$tgl1, $tgl2])
+            ->selectRaw("
+                MONTH(ni.tanggal) as bln,
+                SUM(CASE WHEN rp.kd_pj = 'UMU' THEN dni.besar_bayar ELSE 0 END) as ri,
+                SUM(CASE WHEN rp.kd_pj != 'UMU' THEN dni.besar_bayar ELSE 0 END) as exses_ri
+            ")
+            ->groupByRaw('MONTH(ni.tanggal)')
+            ->get()
+            ->keyBy('bln');
+
+        $jalan = DB::table('detail_nota_jalan as dnj')
+            ->join('nota_jalan as nj', 'nj.no_rawat', '=', 'dnj.no_rawat')
+            ->join('reg_periksa as rp', 'rp.no_rawat', '=', 'nj.no_rawat')
+            ->whereBetween('nj.tanggal', [$tgl1, $tgl2])
+            ->selectRaw("
+                MONTH(nj.tanggal) as bln,
+                SUM(CASE WHEN rp.kd_pj = 'UMU' THEN dnj.besar_bayar ELSE 0 END) as rj,
+                SUM(CASE WHEN rp.kd_pj != 'UMU' THEN dnj.besar_bayar ELSE 0 END) as exses_rj
+            ")
+            ->groupByRaw('MONTH(nj.tanggal)')
+            ->get()
+            ->keyBy('bln');
+
+        $pj = DB::table('penjualan as p')
+            ->leftJoin(DB::raw('(SELECT nota_jual, SUM(total) as sub_total FROM detailjual GROUP BY nota_jual) as dj'), 'dj.nota_jual', '=', 'p.nota_jual')
+            ->whereBetween('p.tgl_jual', [$tgl1, $tgl2])
+            ->where('p.status', 'Sudah Dibayar')
+            ->selectRaw('MONTH(p.tgl_jual) as bln, SUM(COALESCE(dj.sub_total,0) + COALESCE(p.ppn,0) + COALESCE(p.ongkir,0)) as total_pj')
+            ->groupByRaw('MONTH(p.tgl_jual)')
+            ->get()
+            ->keyBy('bln');
+
+        $result = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $kode = str_pad((string) $m, 2, '0', STR_PAD_LEFT);
+            $result[$kode] = [
+                'ri' => (float) ($inap[$m]->ri ?? 0),
+                'rj' => (float) ($jalan[$m]->rj ?? 0),
+                'exses_ri' => (float) ($inap[$m]->exses_ri ?? 0),
+                'exses_rj' => (float) ($jalan[$m]->exses_rj ?? 0),
+                'pj' => (float) ($pj[$m]->total_pj ?? 0),
+            ];
+        }
+
+        return $result;
     }
 
     public function printPdf(Request $request)
@@ -100,11 +157,11 @@ class RekapPendapatanHarianController extends Controller
         // - SEMUA: gabungan Umum (tanggal nota) dan Non-Umum (tanggal bayar piutang)
         if ($kdPj === 'UMU') {
             if ($statusLanjut === 'Ralan') {
-                $notaSource = 'nota_jalan';
+                $notaSource = "(SELECT nj.no_rawat, nj.tanggal FROM nota_jalan nj WHERE nj.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = nj.no_rawat))";
             } elseif ($statusLanjut === 'SEMUA') {
-                $notaSource = "(SELECT no_rawat, tanggal FROM nota_inap WHERE tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' UNION ALL SELECT no_rawat, tanggal FROM nota_jalan WHERE tanggal BETWEEN '{$tgl1}' AND '{$tgl2}')";
+                $notaSource = "(SELECT ni.no_rawat, ni.tanggal FROM nota_inap ni WHERE ni.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = ni.no_rawat) UNION ALL SELECT nj.no_rawat, nj.tanggal FROM nota_jalan nj WHERE nj.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = nj.no_rawat))";
             } else {
-                $notaSource = 'nota_inap';
+                $notaSource = "(SELECT ni.no_rawat, ni.tanggal FROM nota_inap ni WHERE ni.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = ni.no_rawat))";
             }
         } elseif ($kdPj === 'SEMUA') {
             if ($statusLanjut === 'Ralan') {
@@ -674,11 +731,11 @@ class RekapPendapatanHarianController extends Controller
 
         if ($kdPj === 'UMU') {
             if ($statusLanjut === 'Ralan') {
-                $notaSource = 'nota_jalan';
+                $notaSource = "(SELECT nj.no_rawat, nj.tanggal FROM nota_jalan nj WHERE nj.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = nj.no_rawat))";
             } elseif ($statusLanjut === 'SEMUA') {
-                $notaSource = "(SELECT no_rawat, tanggal FROM nota_inap WHERE tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' UNION ALL SELECT no_rawat, tanggal FROM nota_jalan WHERE tanggal BETWEEN '{$tgl1}' AND '{$tgl2}')";
+                $notaSource = "(SELECT ni.no_rawat, ni.tanggal FROM nota_inap ni WHERE ni.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = ni.no_rawat) UNION ALL SELECT nj.no_rawat, nj.tanggal FROM nota_jalan nj WHERE nj.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = nj.no_rawat))";
             } else {
-                $notaSource = 'nota_inap';
+                $notaSource = "(SELECT ni.no_rawat, ni.tanggal FROM nota_inap ni WHERE ni.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = ni.no_rawat))";
             }
         } elseif ($kdPj === 'SEMUA') {
             if ($statusLanjut === 'Ralan') {
@@ -1107,11 +1164,11 @@ class RekapPendapatanHarianController extends Controller
 
         if ($kdPj === 'UMU') {
             if ($statusLanjut === 'Ralan') {
-                $notaSource = 'nota_jalan';
+                $notaSource = "(SELECT nj.no_rawat, nj.tanggal FROM nota_jalan nj WHERE nj.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = nj.no_rawat))";
             } elseif ($statusLanjut === 'SEMUA') {
-                $notaSource = "(SELECT no_rawat, tanggal FROM nota_inap WHERE tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' UNION ALL SELECT no_rawat, tanggal FROM nota_jalan WHERE tanggal BETWEEN '{$tgl1}' AND '{$tgl2}')";
+                $notaSource = "(SELECT ni.no_rawat, ni.tanggal FROM nota_inap ni WHERE ni.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = ni.no_rawat) UNION ALL SELECT nj.no_rawat, nj.tanggal FROM nota_jalan nj WHERE nj.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = nj.no_rawat))";
             } else {
-                $notaSource = 'nota_inap';
+                $notaSource = "(SELECT ni.no_rawat, ni.tanggal FROM nota_inap ni WHERE ni.tanggal BETWEEN '{$tgl1}' AND '{$tgl2}' AND NOT EXISTS (SELECT 1 FROM piutang_pasien pp WHERE pp.no_rawat = ni.no_rawat))";
             }
         } elseif ($kdPj === 'SEMUA') {
             if ($statusLanjut === 'Ralan') {
