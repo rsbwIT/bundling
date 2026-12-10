@@ -82,12 +82,6 @@
                     $namaDokter    = $getFisioData['dokterPJ']->nm_dokter ?? '-';
                     $kdDokter      = $getFisioData['dokterPJ']->kd_dokter ?? '-';
                     $tglRegistrasi = $statusLanjut->tgl_registrasi ?? now()->format('Y-m-d');
-                    $qrText = 'Dikeluarkan di ' . ($getSetting->nama_instansi ?? '') .
-                              ', Kabupaten/Kota ' . ($getSetting->kabupaten ?? '') .
-                              ' Ditandatangani secara elektronik oleh ' . $namaDokter .
-                              ' ID ' . $kdDokter .
-                              ' ' . $tglRegistrasi;
-                    $qrBase64 = DNS2D::getBarcodePNG($qrText, 'QRCODE');
                 @endphp
 
                 @foreach ($getFisioData['data'] as $row)
@@ -115,6 +109,16 @@
                     </td>
 
                     <td>
+                        @php
+                            $qrText = 'Dikeluarkan di '.$getSetting->nama_instansi.
+                                      ', Kabupaten/Kota '.$getSetting->kabupaten.
+                                      ' Ditandatangani secara elektronik oleh '.$namaDokter.
+                                      ' ID '.$kdDokter.
+                                      ' '.$tglRegistrasi;
+
+                            $qrBase64 = DNS2D::getBarcodePNG($qrText, 'QRCODE');
+                        @endphp
+
                         @php
                             $ttdDokterBase64 = '';
                             if ($row->ttd_dokter && file_exists(storage_path('app/public/qr_dokter/'.$row->ttd_dokter))) {
