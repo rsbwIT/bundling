@@ -293,87 +293,192 @@
             background-color: #f1f5f9;
             margin: 4px 0;
         }
+        /* Clickable Stat Cards + Active State */
+        a.stat-card-link {
+            text-decoration: none !important;
+            display: block;
+        }
+        a.stat-card-link .stat-card-ranap {
+            transition: all 0.18s ease;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+        }
+        a.stat-card-link:hover .stat-card-ranap {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+        }
+        a.stat-card-link.active-all .stat-card-ranap { border-color: #2563eb; background: #eff6ff; }
+        a.stat-card-link.active-hijau .stat-card-ranap { border-color: #16a34a; background: #f0fdf4; }
+        a.stat-card-link.active-kuning .stat-card-ranap { border-color: #eab308; background: #fefce8; }
+        a.stat-card-link.active-merah .stat-card-ranap { border-color: #dc2626; background: #fef2f2; }
+        a.stat-card-link.active-putih .stat-card-ranap { border-color: #64748b; background: #f8fafc; }
+        .stat-grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
+        @media (max-width: 992px) {
+            .stat-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        /* Slim scrollbar */
+        .table-scroll-ranap::-webkit-scrollbar { width: 8px; height: 8px; }
+        .table-scroll-ranap::-webkit-scrollbar-track { background: #f1f5f9; }
+        .table-scroll-ranap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        .table-scroll-ranap::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Sticky Nama Pasien Column */
+        .table-ranap-custom th.sticky-pasien,
+        .table-ranap-custom td.sticky-pasien {
+            position: sticky;
+            left: 0;
+            z-index: 6;
+            background: #ffffff;
+            box-shadow: 3px 0 8px rgba(15, 23, 42, 0.06);
+        }
+        .table-ranap-custom thead th.sticky-pasien {
+            z-index: 12;
+            background: #f8fafc;
+        }
+
+        /* Click-to-copy SEP */
+        .sep-copy-cell {
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+        .sep-copy-cell:hover {
+            text-decoration: underline;
+        }
+        .ranap-toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+            z-index: 999999;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+        .ranap-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
     </style>
 @endpush
 
 @section('konten')
 <div class="ranap-app-container">
 
-    {{-- HEADER BAR ATAS --}}
-    <div class="header-ranap-bar">
-        <div class="d-flex align-items-center">
-            <div class="rounded-circle p-2 bg-light-primary text-primary mr-3" style="background: #eff6ff;">
-                <i class="fas fa-procedures fa-lg text-primary"></i>
-            </div>
-            <div>
-                <h6 class="font-weight-bold text-dark mb-0" style="font-size: 1rem;">Rekap Pasien Rawat Inap</h6>
-                <small class="text-muted" style="font-size: 11px;">Data kamar menginap, verifikasi hak kelas SEP &amp; asesmen medis/psikiatri</small>
-            </div>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-outline-primary btn-sm font-weight-bold px-3 py-1 shadow-sm" id="copyButton">
-                <i class="bi bi-clipboard-check mr-1"></i> Copy Table
-            </button>
-            <a href="{{ url('rawat-inap') }}" class="btn btn-light btn-sm border text-muted px-2 py-1 shadow-sm" title="Refresh Data">
-                <i class="bi bi-arrow-clockwise"></i>
-            </a>
-        </div>
-    </div>
-
-    {{-- KARTU STATISTIK RINGKAS (1 BARIS PROPORSIONAL) --}}
+    {{-- KARTU STATISTIK RINGKAS (1 BARIS PROPORSIONAL, CLICKABLE FILTER) --}}
     @php
         $totalPasien = $results->count();
-        $totalHijau = $results->where('warna_kelas', 'hijau')->count();
-        $totalKuning = $results->where('keterangan_klsnaik', 'Tidak Ada')->count();
-        $totalMerah = $results->where('warna_kelas', 'merah')->count();
+        $totalHijau = 0;
+        $totalKuning = 0;
+        $totalMerah = 0;
+        $totalPutih = 0;
+        $totalTglSepSesuai = 0;
+        $totalTglSepBeda = 0;
+        foreach ($results as $r) {
+            if (empty($r->klsrawat) && empty($r->warna_kelas)) {
+                $totalPutih++;
+            } elseif ($r->warna_kelas === 'hijau') {
+                $totalHijau++;
+            } elseif (($r->keterangan_klsnaik ?? 'Tidak Ada') === 'Tidak Ada') {
+                $totalKuning++;
+            } else {
+                $totalMerah++;
+            }
+            if (!empty($r->tglsep) && !empty($r->tgl_masuk)) {
+                if ($r->tglsep === $r->tgl_masuk) {
+                    $totalTglSepSesuai++;
+                } else {
+                    $totalTglSepBeda++;
+                }
+            }
+        }
+        $curFilterWarna = request('filter_warna');
     @endphp
-    <div class="row g-2 flex-shrink-0" style="margin: 0 -4px;">
-        <div class="col-3" style="padding: 0 4px;">
-            <div class="stat-card-ranap">
-                <div class="stat-icon-ranap text-primary" style="background: #e0f2fe;">
-                    <i class="fas fa-user-injured"></i>
+    <div class="stat-grid-5 flex-shrink-0">
+        <div>
+            <a href="{{ url()->current() }}?{{ http_build_query(request()->except('filter_warna')) }}"
+                class="stat-card-link {{ !$curFilterWarna ? 'active-all' : '' }}">
+                <div class="stat-card-ranap">
+                    <div class="stat-icon-ranap text-primary" style="background: #e0f2fe;">
+                        <i class="fas fa-user-injured"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Total Pasien</div>
+                        <div class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem; line-height: 1.1;">{{ number_format($totalPasien, 0, ',', '.') }}</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Total Pasien</div>
-                    <div class="font-weight-bold text-dark mb-0" style="font-size: 1.2rem; line-height: 1.1;">{{ number_format($totalPasien, 0, ',', '.') }}</div>
-                </div>
-            </div>
+            </a>
         </div>
 
-        <div class="col-3" style="padding: 0 4px;">
-            <div class="stat-card-ranap">
-                <div class="stat-icon-ranap text-success" style="background: #dcfce7;">
-                    <i class="fas fa-check-circle"></i>
+        <div>
+            <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->query(), ['filter_warna' => 'hijau'])) }}"
+                class="stat-card-link {{ $curFilterWarna === 'hijau' ? 'active-hijau' : '' }}">
+                <div class="stat-card-ranap">
+                    <div class="stat-icon-ranap text-success" style="background: #dcfce7;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Sesuai Hak Kelas</div>
+                        <div class="font-weight-bold text-success mb-0" style="font-size: 1.2rem; line-height: 1.1;">{{ number_format($totalHijau, 0, ',', '.') }}</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Sesuai Hak Kelas</div>
-                    <div class="font-weight-bold text-success mb-0" style="font-size: 1.2rem; line-height: 1.1;">{{ number_format($totalHijau, 0, ',', '.') }}</div>
-                </div>
-            </div>
+            </a>
         </div>
 
-        <div class="col-3" style="padding: 0 4px;">
-            <div class="stat-card-ranap">
-                <div class="stat-icon-ranap text-warning" style="background: #fef3c7;">
-                    <i class="fas fa-exclamation-triangle"></i>
+        <div>
+            <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->query(), ['filter_warna' => 'kuning'])) }}"
+                class="stat-card-link {{ $curFilterWarna === 'kuning' ? 'active-kuning' : '' }}">
+                <div class="stat-card-ranap">
+                    <div class="stat-icon-ranap text-warning" style="background: #fef3c7;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Tidak Sesuai Kamar</div>
+                        <div class="font-weight-bold text-warning mb-0" style="font-size: 1.2rem; line-height: 1.1;">{{ number_format($totalKuning, 0, ',', '.') }}</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Tanpa Ket. Naik</div>
-                    <div class="font-weight-bold text-warning mb-0" style="font-size: 1.2rem; line-height: 1.1;">{{ number_format($totalKuning, 0, ',', '.') }}</div>
-                </div>
-            </div>
+            </a>
         </div>
 
-        <div class="col-3" style="padding: 0 4px;">
-            <div class="stat-card-ranap">
-                <div class="stat-icon-ranap text-danger" style="background: #fee2e2;">
-                    <i class="fas fa-times-circle"></i>
+        <div>
+            <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->query(), ['filter_warna' => 'merah'])) }}"
+                class="stat-card-link {{ $curFilterWarna === 'merah' ? 'active-merah' : '' }}">
+                <div class="stat-card-ranap">
+                    <div class="stat-icon-ranap text-danger" style="background: #fee2e2;">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Tidak Sesuai Kelas</div>
+                        <div class="font-weight-bold text-danger mb-0" style="font-size: 1.2rem; line-height: 1.1;">{{ number_format($totalMerah, 0, ',', '.') }}</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Tidak Sesuai Kelas</div>
-                    <div class="font-weight-bold text-danger mb-0" style="font-size: 1.2rem; line-height: 1.1;">{{ number_format($totalMerah, 0, ',', '.') }}</div>
+            </a>
+        </div>
+
+        <div>
+            <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->query(), ['filter_warna' => 'putih'])) }}"
+                class="stat-card-link {{ $curFilterWarna === 'putih' ? 'active-putih' : '' }}">
+                <div class="stat-card-ranap">
+                    <div class="stat-icon-ranap text-secondary" style="background: #f1f5f9;">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Tanpa SEP</div>
+                        <div class="font-weight-bold text-secondary mb-0" style="font-size: 1.2rem; line-height: 1.1;">{{ number_format($totalPutih, 0, ',', '.') }}</div>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
     </div>
 
@@ -386,7 +491,7 @@
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <label class="status-check-pill check-blue" for="belum_pulang">
                     <input type="checkbox" name="belum_pulang" id="belum_pulang" class="ceklis"
-                        {{ request('belum_pulang', true) ? 'checked' : '' }}>
+                        {{ (request()->has('belum_pulang') || (!request()->has('tgl_masuk') && !request()->has('tgl_pulang'))) ? 'checked' : '' }}>
                     <i class="bi bi-door-open-fill"></i> Belum Pulang
                 </label>
 
@@ -417,13 +522,17 @@
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="d-flex align-items-center gap-1">
                     <span class="text-muted small font-weight-bold mr-1">Status:</span>
+                    <a href="{{ url()->current() }}?{{ http_build_query(request()->except('filter_warna')) }}"
+                        class="btn btn-outline-dark btn-xs font-weight-bold px-2 py-1 {{ !request('filter_warna') ? 'active' : '' }}" title="Tampilkan Semua Status">
+                        Semua
+                    </a>
                     <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->query(), ['filter_warna' => 'merah'])) }}"
                         class="btn btn-outline-danger btn-xs font-weight-bold px-2 py-1 {{ request('filter_warna') == 'merah' ? 'active' : '' }}" title="Tidak Sesuai Kelas">
                         <i class="bi bi-x-circle-fill"></i> Tidak Sesuai
                     </a>
                     <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->query(), ['filter_warna' => 'kuning'])) }}"
-                        class="btn btn-outline-warning btn-xs font-weight-bold px-2 py-1 {{ request('filter_warna') == 'kuning' ? 'active' : '' }}" title="Tanpa Ket. Naik">
-                        <i class="bi bi-exclamation-triangle-fill"></i> Tanpa Ket.
+                        class="btn btn-outline-warning btn-xs font-weight-bold px-2 py-1 {{ request('filter_warna') == 'kuning' ? 'active' : '' }}" title="Tidak Sesuai Kamar">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Tidak Sesuai Kamar
                     </a>
                     <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->query(), ['filter_warna' => 'hijau'])) }}"
                         class="btn btn-outline-success btn-xs font-weight-bold px-2 py-1 {{ request('filter_warna') == 'hijau' ? 'active' : '' }}" title="Sesuai SEP">
@@ -437,6 +546,8 @@
 
                 <div class="d-flex align-items-center gap-1 border-left pl-2 ml-1">
                     <span class="text-muted small font-weight-bold mr-1">Kelas:</span>
+                    <a href="{{ url()->current() }}?{{ http_build_query(request()->except('kelas_filter')) }}"
+                        class="btn btn-outline-dark btn-xs px-2 py-1 {{ !request('kelas_filter') ? 'active' : '' }}">Semua</a>
                     <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->query(), ['kelas_filter' => 'Kelas 1'])) }}"
                         class="btn btn-outline-primary btn-xs px-2 py-1 {{ request('kelas_filter') == 'Kelas 1' ? 'active' : '' }}">Kls 1</a>
                     <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->query(), ['kelas_filter' => 'Kelas 2'])) }}"
@@ -451,6 +562,50 @@
 
     {{-- TABEL DATA PASIEN: MENGISI RUANG LAYAR SISA TANPA OVERFLOW KE BAWAH --}}
     <div class="table-panel-ranap">
+        <div class="d-flex flex-wrap align-items-center justify-content-between px-3 py-2 border-bottom bg-light" style="gap: 10px; font-size: 11.5px;">
+            <div class="d-flex flex-wrap align-items-center" style="gap: 14px;">
+                <span class="font-weight-bold text-secondary">Keterangan Warna (No SEP &amp; Kelas SEP):</span>
+                <span class="d-inline-flex align-items-center" style="gap: 5px;">
+                    <span style="display:inline-block; width:14px; height:14px; border-radius:4px; background:#dcfce7; border:1px solid #86efac;"></span>
+                    <span><strong>Hijau</strong>: Kamar sesuai hak kelas SEP</span>
+                </span>
+                <span class="d-inline-flex align-items-center" style="gap: 5px;">
+                    <span style="display:inline-block; width:14px; height:14px; border-radius:4px; background:#fef9c3; border:1px solid #fde047;"></span>
+                    <span><strong>Kuning</strong>: Tidak sesuai kamar</span>
+                </span>
+                <span class="d-inline-flex align-items-center" style="gap: 5px;">
+                    <span style="display:inline-block; width:14px; height:14px; border-radius:4px; background:#fee2e2; border:1px solid #fca5a5;"></span>
+                    <span><strong>Merah</strong>: Kamar tidak sesuai hak kelas &amp; sudah ada ket. Naik Kelas di SEP</span>
+                </span>
+                <span class="d-inline-flex align-items-center" style="gap: 5px;">
+                    <span style="display:inline-block; width:14px; height:14px; border-radius:4px; background:#ffffff; border:1px solid #cbd5e1;"></span>
+                    <span><strong>Putih</strong>: Tanpa SEP Rawat Inap</span>
+                </span>
+                <span class="border-left pl-2 ml-1 d-inline-flex align-items-center" style="gap: 6px;">
+                    <span class="font-weight-bold text-secondary">Tgl Masuk &amp; SEP:</span>
+                    <button type="button" class="btn btn-outline-success btn-xs font-weight-bold px-2 py-0 btn-filter-tglsep" data-tglfilter="sesuai" style="border-radius: 999px; font-size: 11px;">
+                        Sesuai: {{ number_format($totalTglSepSesuai, 0, ',', '.') }}
+                    </button>
+                    <button type="button" class="btn btn-outline-danger btn-xs font-weight-bold px-2 py-0 btn-filter-tglsep" data-tglfilter="beda" style="border-radius: 999px; font-size: 11px;">
+                        Tidak Sesuai: {{ number_format($totalTglSepBeda, 0, ',', '.') }}
+                    </button>
+                </span>
+            </div>
+            <div class="d-flex align-items-center" style="gap: 6px;">
+                <div class="position-relative">
+                    <input type="text" id="liveSearchRanap" class="form-control form-control-sm"
+                        placeholder="Cari cepat (Nama / RM / SEP / Kamar)..."
+                        style="height: 28px; width: 230px; font-size: 11.5px; border-radius: 999px; padding-left: 26px;">
+                    <i class="fas fa-search text-muted" style="position:absolute; left:9px; top:8px; font-size:11px;"></i>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-xs font-weight-bold px-2 py-1" id="copyButton">
+                    <i class="bi bi-clipboard-check mr-1"></i> Copy Table
+                </button>
+                <a href="{{ url('rawat-inap') }}" class="btn btn-light btn-xs border text-muted px-2 py-1" title="Refresh Data">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </a>
+            </div>
+        </div>
         <div class="table-scroll-ranap">
             <table class="table-ranap-custom" id="tableToCopy">
                 <thead>
@@ -458,14 +613,16 @@
                         <th style="width: 35px; text-align: center;">No</th>
                         <th>No Rawat</th>
                         <th>Rekam Medis</th>
-                        <th>Nama Pasien</th>
+                        <th class="sticky-pasien">Nama Pasien</th>
                         <th>Jenis Bayar</th>
+                        <th>No SEP</th>
                         <th>Kelas SEP</th>
                         <th>Naik Kelas</th>
                         <th>Kamar</th>
                         <th style="text-align: right;">Tarif Kamar</th>
                         <th>Diagnosa Awal</th>
                         <th>Diagnosa Akhir</th>
+                        <th>Tgl. SEP</th>
                         <th>Tgl. Masuk</th>
                         <th>Jam Masuk</th>
                         <th>Tgl. Keluar</th>
@@ -492,25 +649,37 @@
                             if ($isNonKelas && $isSepKosong) {
                                 $bgColor = '#ffffff';
                             } elseif ($warnaKelas === 'hijau') {
-                                $bgColor = '#f0fdf4';
+                                $bgColor = '#dcfce7';
                             } elseif ($keteranganKlsNaik === 'Tidak Ada') {
-                                $bgColor = '#fefce8';
+                                $bgColor = '#fef9c3';
                             } else {
-                                $bgColor = '#fef2f2';
+                                $bgColor = '#fee2e2';
                             }
+                            $tglSepBedaRow = !empty($item->tglsep) && !empty($item->tgl_masuk) && ($item->tglsep !== $item->tgl_masuk);
+                            $tglSepStatusRow = empty($item->tglsep) ? 'none' : ($tglSepBedaRow ? 'beda' : 'sesuai');
                         @endphp
 
                         <tr class="row-pasien-ranap" 
                             data-norawat="{{ $item->no_rawat }}" 
                             data-nama="{{ $item->nm_pasien }}" 
-                            style="background-color: {{ $bgColor }};">
+                            data-tglsep-status="{{ $tglSepStatusRow }}"
+                            style="background-color: #ffffff;">
                             
-                            <td style="text-align: center; color: #64748b;">{{ $key + 1 }}</td>
+                            <td style="text-align: center; color: #64748b;">{{ $loop->iteration }}</td>
                             <td class="font-monospace font-weight-bold text-dark">{{ $item->no_rawat }}</td>
                             <td class="font-monospace text-primary font-weight-bold">{{ $item->no_rkm_medis }}</td>
-                            <td class="font-weight-bold text-dark">{{ $item->nm_pasien }}</td>
+                            <td class="font-weight-bold text-dark sticky-pasien">{{ $item->nm_pasien }}</td>
                             <td><span class="badge badge-light border text-dark">{{ $item->png_jawab }}</span></td>
-                            <td>
+                            <td class="font-monospace text-dark {{ !empty($item->no_sep) ? 'sep-copy-cell' : '' }}"
+                                style="background-color: {{ $bgColor }};"
+                                @if(!empty($item->no_sep)) data-sep="{{ $item->no_sep }}" title="Klik untuk salin No SEP" @endif>
+                                @if(!empty($item->no_sep))
+                                    {{ $item->no_sep }}
+                                @else
+                                    <span class="text-muted small">-</span>
+                                @endif
+                            </td>
+                            <td style="background-color: {{ $bgColor }};">
                                 @if($item->klsrawat)
                                     <span class="badge badge-info text-white">Kelas {{ $item->klsrawat }}</span>
                                 @else
@@ -528,7 +697,18 @@
                             <td style="text-align: right;">{{ number_format($item->trf_kamar) }}</td>
                             <td>{{ $item->diagnosa_awal }}</td>
                             <td>{{ $item->diagnosa_akhir }}</td>
-                            <td>{{ $item->tgl_masuk }}</td>
+                            @php
+                                $tglSepBeda = !empty($item->tglsep) && !empty($item->tgl_masuk) && ($item->tglsep !== $item->tgl_masuk);
+                                $tglMismatchStyle = $tglSepBeda ? 'background-color: #fee2e2; color: #b91c1c; font-weight: 700;' : '';
+                            @endphp
+                            <td class="text-nowrap" style="{{ $tglMismatchStyle }}" @if($tglSepBeda) title="Tgl SEP berbeda dengan Tgl Masuk" @endif>
+                                @if(!empty($item->tglsep))
+                                    {{ $item->tglsep }}
+                                @else
+                                    <span class="text-muted small">-</span>
+                                @endif
+                            </td>
+                            <td class="text-nowrap" style="{{ $tglMismatchStyle }}" @if($tglSepBeda) title="Tgl Masuk berbeda dengan Tgl SEP" @endif>{{ $item->tgl_masuk }}</td>
                             <td>{{ $item->jam_masuk }}</td>
                             <td>{{ $item->tgl_keluar ?? '-' }}</td>
                             <td>{{ $item->jam_keluar ?? '-' }}</td>
@@ -552,7 +732,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="24" style="text-align: center; padding: 40px; color: #64748b;">
+                            <td colspan="26" style="text-align: center; padding: 40px; color: #64748b;">
                                 <i class="fas fa-inbox fa-3x mb-2 text-secondary"></i>
                                 <h6>Tidak ada data pasien rawat inap untuk filter yang dipilih.</h6>
                             </td>
@@ -584,6 +764,7 @@
         <span>Salin No. Rawat</span>
     </a>
 </div>
+<div id="ranapToast" class="ranap-toast"></div>
 @endsection
 
 @push('scripts')
@@ -617,6 +798,7 @@
             ceklis.forEach(cb => {
                 if (cb.id !== 'belum_pulang') {
                     cb.disabled = disabled;
+                    if (disabled) cb.checked = false;
                 }
             });
             tanggalInputs.forEach(input => input.disabled = disabled);
@@ -727,10 +909,74 @@
             btnMenuSalin.addEventListener('click', function() {
                 if (!selectedNoRawat) return;
                 navigator.clipboard.writeText(selectedNoRawat).then(() => {
-                    alert(`No. Rawat ${selectedNoRawat} berhasil disalin!`);
+                    showRanapToast(`No. Rawat ${selectedNoRawat} disalin`);
                 });
                 contextMenu.style.display = 'none';
             });
         }
+
+        // Toast Helper
+        let toastTimer = null;
+        function showRanapToast(msg) {
+            const toast = document.getElementById('ranapToast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+        }
+
+        // Live Search Instan + Filter Tgl SEP vs Tgl Masuk (tanpa reload)
+        let activeTglSepFilter = 'all';
+        const liveSearchInput = document.getElementById('liveSearchRanap');
+
+        function applyRanapClientFilters() {
+            const q = liveSearchInput ? liveSearchInput.value.trim().toLowerCase() : '';
+            document.querySelectorAll('#tableToCopy tbody tr.row-pasien-ranap').forEach(tr => {
+                const txt = tr.textContent.toLowerCase();
+                const tglSt = tr.getAttribute('data-tglsep-status') || 'none';
+                const matchSearch = !q || txt.includes(q);
+                const matchTgl = (activeTglSepFilter === 'all') || (tglSt === activeTglSepFilter);
+                tr.style.display = (matchSearch && matchTgl) ? '' : 'none';
+            });
+        }
+
+        if (liveSearchInput) {
+            liveSearchInput.addEventListener('input', applyRanapClientFilters);
+        }
+
+        document.querySelectorAll('.btn-filter-tglsep').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const target = this.getAttribute('data-tglfilter');
+                if (activeTglSepFilter === target) {
+                    activeTglSepFilter = 'all';
+                    this.classList.remove('active');
+                } else {
+                    activeTglSepFilter = target;
+                    document.querySelectorAll('.btn-filter-tglsep').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                }
+                applyRanapClientFilters();
+            });
+        });
+
+        // Klik No SEP langsung salin ke clipboard
+        document.querySelectorAll('.sep-copy-cell').forEach(cell => {
+            cell.addEventListener('click', function(e) {
+                const sep = this.getAttribute('data-sep');
+                if (!sep) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(sep).then(() => showRanapToast(`No SEP ${sep} disalin`));
+                } else {
+                    const tmp = document.createElement('textarea');
+                    tmp.value = sep;
+                    document.body.appendChild(tmp);
+                    tmp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tmp);
+                    showRanapToast(`No SEP ${sep} disalin`);
+                }
+            });
+        });
     </script>
 @endpush

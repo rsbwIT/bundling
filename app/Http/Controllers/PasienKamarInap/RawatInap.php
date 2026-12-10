@@ -26,7 +26,10 @@ class RawatInap extends Controller
             ->join('bangsal', 'kamar.kd_bangsal', '=', 'bangsal.kd_bangsal')
             ->leftJoin('dpjp_ranap', 'reg_periksa.no_rawat', '=', 'dpjp_ranap.no_rawat')
             ->leftJoin('dokter', 'dpjp_ranap.kd_dokter', '=', 'dokter.kd_dokter')
-            ->leftJoin('bridging_sep', 'reg_periksa.no_rawat', '=', 'bridging_sep.no_rawat')
+            ->leftJoin('bridging_sep', function ($join) {
+                $join->on('reg_periksa.no_rawat', '=', 'bridging_sep.no_rawat')
+                     ->where('bridging_sep.jnspelayanan', '=', '1');
+            })
             ->select([
                 'reg_periksa.no_rawat',
                 'pasien.no_rkm_medis',
@@ -39,7 +42,7 @@ class RawatInap extends Controller
                 'kamar_inap.trf_kamar',
                 'kamar_inap.diagnosa_awal',
                 'kamar_inap.diagnosa_akhir',
-                'kamar_inap.tgl_masuk',
+                DB::raw("(SELECT MIN(ki_awal.tgl_masuk) FROM kamar_inap ki_awal WHERE ki_awal.no_rawat = reg_periksa.no_rawat) AS tgl_masuk"),
                 'kamar_inap.jam_masuk',
                 'kamar_inap.tgl_keluar',
                 'kamar_inap.jam_keluar',
@@ -50,6 +53,8 @@ class RawatInap extends Controller
                 'reg_periksa.status_bayar',
                 'pasien.agama',
                 'reg_periksa.kd_pj',
+                'bridging_sep.no_sep',
+                'bridging_sep.tglsep',
                 'bridging_sep.klsrawat',
                 'bridging_sep.klsnaik',
 
@@ -116,6 +121,7 @@ class RawatInap extends Controller
                   ->orWhere('pasien.nm_pasien', 'like', "%{$keyword}%")
                   ->orWhere('dokter.nm_dokter', 'like', "%{$keyword}%")
                   ->orWhere('penjab.png_jawab', 'like', "%{$keyword}%")
+                  ->orWhere('bridging_sep.no_sep', 'like', "%{$keyword}%")
                   ->orWhere('kamar_inap.diagnosa_awal', 'like', "%{$keyword}%")
                   ->orWhere('kamar_inap.diagnosa_akhir', 'like', "%{$keyword}%");
             });
@@ -137,11 +143,8 @@ class RawatInap extends Controller
             $query->whereBetween('kamar_inap.tgl_keluar', [$request->tgl1, $request->tgl2]);
         }
 
-        // Tampilkan semua, baik SEP maupun non-SEP
-        $query->where(function ($q) {
-            $q->where('bridging_sep.jnspelayanan', '1')
-                ->orWhereNull('bridging_sep.no_rawat');
-        });
+        // SEP sudah difilter khusus Rawat Inap (jnspelayanan = '1') pada leftJoin di atas
+        // sehingga pasien tanpa SEP Ranap tetap tampil dengan no_sep kosong
 
         $results = $query->get();
 
