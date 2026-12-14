@@ -197,6 +197,17 @@
                                 </div>
                             </div>
                         @endif
+
+                        {{-- CATATAN OBSERVASI & PEMASANGAN VENTILATOR --}}
+                        @if(isset($getVentilatorData) && $getVentilatorData !== null)
+                            <div class="card-body">
+                                <div class="card p-4 d-flex justify-content-center align-items-center">
+                                    <div style="width: 1000px; max-width: 100%;">
+                                        @include('bpjs.component.print.berkas-ventilator')
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     @else
                         <div class="card-body">
                             <div class="card p-4 d-flex justify-content-center align-items-center">

@@ -192,6 +192,53 @@ class CesmikController extends Controller
                 
             
             
+            // 16.5 CATATAN OBSERVASI & PEMASANGAN VENTILATOR
+            $ventilatorRows = DB::table('catatan_observasi_ventilator')
+                ->leftJoin('petugas', 'catatan_observasi_ventilator.nip', '=', 'petugas.nip')
+                ->where('catatan_observasi_ventilator.no_rawat', $noRawat)
+                ->select('catatan_observasi_ventilator.*', 'petugas.nama as nama_petugas')
+                ->orderBy('catatan_observasi_ventilator.tgl_perawatan', 'asc')
+                ->orderBy('catatan_observasi_ventilator.jam_rawat', 'asc')
+                ->get();
+
+            if ($ventilatorRows->isNotEmpty() && $settingBundling->contains('nama_berkas', 'berkas-ventilator')) {
+                $ventPasien = DB::table('reg_periksa')
+                    ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
+                    ->leftJoin('dokter', 'reg_periksa.kd_dokter', '=', 'dokter.kd_dokter')
+                    ->where('reg_periksa.no_rawat', $noRawat)
+                    ->select(
+                        'pasien.no_rkm_medis',
+                        'pasien.nm_pasien',
+                        'pasien.jk',
+                        'pasien.tgl_lahir',
+                        'reg_periksa.tgl_registrasi',
+                        'reg_periksa.jam_reg',
+                        'dokter.nm_dokter'
+                    )
+                    ->first();
+
+                $ventKamarAwal = DB::table('kamar_inap')
+                    ->where('no_rawat', $noRawat)
+                    ->orderBy('tgl_masuk', 'asc')
+                    ->orderBy('jam_masuk', 'asc')
+                    ->first();
+
+                $ventDpjp = DB::table('dpjp_ranap')
+                    ->join('dokter', 'dpjp_ranap.kd_dokter', '=', 'dokter.kd_dokter')
+                    ->where('dpjp_ranap.no_rawat', $noRawat)
+                    ->value('dokter.nm_dokter');
+
+                $getVentilatorData = [
+                    'pasien' => $ventPasien,
+                    'rows' => $ventilatorRows,
+                    'tgl_masuk' => $ventKamarAwal->tgl_masuk ?? ($ventPasien->tgl_registrasi ?? null),
+                    'jam_masuk' => $ventKamarAwal->jam_masuk ?? ($ventPasien->jam_reg ?? null),
+                    'nm_dokter' => $ventDpjp ?: ($ventPasien->nm_dokter ?? '-'),
+                ];
+            } else {
+                $getVentilatorData = null;
+            }
+
             // Jadikan "Berkas Digital Keperawatan" sebagai MASTER SWITCH untuk semua file digital (kecuali INACBG)
             $isBerkasDigitalKeperawatanAktif = $settingBundling->contains('nama_berkas', 'Berkas Digital Keperawatan');
             
@@ -222,6 +269,7 @@ class CesmikController extends Controller
             $semuaBerkasDigital = [];
             $lembarFisio = null;
             $getFisioData = null;
+            $getVentilatorData = null;
         }
 
         // VIEW
@@ -248,6 +296,7 @@ class CesmikController extends Controller
             'semuaBerkasDigital' => $semuaBerkasDigital,
             'lembarFisio' => $lembarFisio,
             'getFisioData' => $getFisioData ?? null,
+            'getVentilatorData' => $getVentilatorData ?? null,
             'isFisio' => $isFisio ?? false,
             'getSetting' => $getSetting, // Also make sure getSetting is passed (it already is but I'll leave it as is if it's there)
         ]);
