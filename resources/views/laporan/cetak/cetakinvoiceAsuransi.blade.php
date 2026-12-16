@@ -133,7 +133,7 @@
                 @include('laporan.component.cetak-invoice-asuransi.template-cetak5')
             @elseif ($template == 'template6')
                 @include('laporan.component.cetak-invoice-asuransi.template-cetak6')
-            @elseif ($template == 'template7')
+            @elseif ($template == 'template7' || $template == 'template8')
                 {{-- TERLAMPIR --}}
             @endif
             {{-- //TEMPLATE --}}
@@ -205,6 +205,10 @@
         @elseif ($template == 'template7')
             <div class="print">
                 @include('laporan.component.cetak-invoice-asuransi.template-cetak7-lampiran')
+            </div>
+        @elseif ($template == 'template8')
+            <div class="print">
+                @include('laporan.component.cetak-invoice-asuransi.template-cetak8-lampiran')
             </div>
         @endif
     </div>
