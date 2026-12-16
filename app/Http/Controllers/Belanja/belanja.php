@@ -137,6 +137,9 @@ class Belanja extends Controller
 
     public function cetakPdf(Request $request)
     {
+        @ini_set('memory_limit', '1024M');
+        @set_time_limit(300);
+
         $tanggal_awal  = $this->sanitizeDate($request->tanggal_awal, date('Y-m-d'));
         $tanggal_akhir = $this->sanitizeDate($request->tanggal_akhir, date('Y-m-d'));
         if ($tanggal_awal > $tanggal_akhir) {

@@ -47,7 +47,7 @@
             text-transform: uppercase;
             font-size: 9.5px;
         }
-        tbody tr:nth-child(even) {
+        .row-even {
             background-color: #f8fafc;
         }
         .text-center { text-align: center; }
@@ -105,7 +105,7 @@
         </thead>
         <tbody>
             @forelse($rows ?? [] as $i => $row)
-                <tr>
+                <tr class="{{ $i % 2 === 1 ? 'row-even' : '' }}">
                     <td class="text-center">{{ $i + 1 }}</td>
                     <td class="text-center">{{ $row['kode_brng'] }}</td>
                     <td>{{ $row['nama_brng'] }}</td>

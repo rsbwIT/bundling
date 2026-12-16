@@ -876,7 +876,7 @@
                             </a>
                         </li>
                         @endif
-@if(\App\Helpers\AksesHelper::cekAny(['/laporan-pengeluaran-harian', '/returObat', '/pembayaran-ralan', '/cari-piutang-ralan', '/cari-piutang-ranap', '/cari-bayar-piutang', '/bayar-piutang-khanza', '/keuangan-piutang-belum-lunas', '/cari-cob-bayar-piutang', '/cob-harian', '/piutang-harian', '/cari-bayar-umum', '/bayar-piutang-karyawan', '/invoice-asuransi', '/pasien-terdaftar']))
+@if(\App\Helpers\AksesHelper::cekAny(['/laporan-pengeluaran-harian', '/returObat', '/pembayaran-ralan', '/cari-piutang-ralan', '/cari-piutang-ranap', '/cari-bayar-piutang', '/bayar-piutang-khanza', '/keuangan-piutang-belum-lunas', '/keuangan-piutang-obat-belum-lunas', '/cari-cob-bayar-piutang', '/cob-harian', '/piutang-harian', '/cari-bayar-umum', '/bayar-piutang-karyawan', '/invoice-asuransi', '/pasien-terdaftar']))
                         <li class="nav-item">{{-- menu-open --}}
                             <a href="#" class="nav-link">{{-- active --}}
                                 <i class="nav-icon fas fa-credit-card"></i>
@@ -934,6 +934,12 @@
                                     <a href="{{ url('/keuangan-piutang-belum-lunas') }}" class="nav-link" target="_blank">
                                         <i class="fas fa-hand-holding-usd nav-icon text-success"></i>
                                         <p>Pelunasan Piutang <span class="badge badge-success text-xxs">JS</span></p>
+                                    </a>
+                                </li>
+                            <li class="nav-item">
+                                    <a href="{{ url('/keuangan-piutang-obat-belum-lunas') }}" class="nav-link" target="_blank">
+                                        <i class="fas fa-pills nav-icon text-success"></i>
+                                        <p>Pelunasan Piutang Obat</p>
                                     </a>
                                 </li>
                             <li class="nav-item">

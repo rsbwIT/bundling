@@ -60,6 +60,7 @@ use App\Http\Controllers\Keperawatan\HomeKeperawatan;
 use App\Http\Controllers\Keperawatan\LaporanLogBook2;
 use App\Http\Controllers\Laporan\BayarPiutangKaryawan;
 use App\Http\Controllers\Keuangan\PiutangBelumLunasController;
+use App\Http\Controllers\Keuangan\PiutangObatBelumLunasController;
 use App\Http\Controllers\DetailTindakan\RalanParamedis;
 use App\Http\Controllers\DetailTindakanBulanan\RalanParamedis2;
 use App\Http\Controllers\DetailTindakan\RanapParamedis;
@@ -465,6 +466,12 @@ Route::group(['middleware' => 'default'], function () {
             ->name('keuangan.piutang.simpan-bayar');
         Route::post('/keuangan-piutang-belum-lunas/batal-bayar', [PiutangBelumLunasController::class, 'batalBayarHariIni'])
             ->name('keuangan.piutang.batal-bayar');
+        Route::get('/keuangan-piutang-obat-belum-lunas', [PiutangObatBelumLunasController::class, 'index'])
+            ->name('keuangan.piutang-obat.belum-lunas');
+        Route::post('/keuangan-piutang-obat-belum-lunas/simpan', [PiutangObatBelumLunasController::class, 'simpanBayar'])
+            ->name('keuangan.piutang-obat.simpan-bayar');
+        Route::post('/keuangan-piutang-obat-belum-lunas/batal-bayar', [PiutangObatBelumLunasController::class, 'batalBayarHariIni'])
+            ->name('keuangan.piutang-obat.batal-bayar');
         Route::get('/bayar-piutang-karyawan', [BayarPiutangKaryawan::class, 'bayarPiutangKaryawan']);
         Route::get('/cari-cob-bayar-piutang', [CobBayarPiutang::class, 'CobBayarPiutang']);
         Route::get('/cari-bayar-umum', [BayarUmum::class, 'CariBayarUmum']);
