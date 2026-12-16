@@ -1,9 +1,4 @@
-<table border="0px" width="1200px" class="mt-4">
-    <tr class="text-center">
-        <td>Lampiran</td>
-    </tr>
-</table>
-<table border="1px" width="1200px" class="mt-4 text-xs" style="border-collapse: collapse;">
+<table border="1px" width="1000px" class="mt-3 text-xs" style="border-collapse: collapse;">
     <thead>
         <tr class="text-center">
             <th rowspan="2" style="vertical-align: middle;">No.</th>
@@ -143,24 +138,4 @@
             </tr>
         @endif
     </tbody>
-</table>
-
-<table border="0px" width="1200px" class="mt-4">
-    <tr>
-        <td width="100px"></td>
-        <td>
-            <b>Mengetahui</b><br>
-            <b>Direktur Utama</b>
-            <br><br><br><br><br><br>
-            <b>dr. Arief Yulizar, MARS, FISQua.CHAE</b>
-        </td>
-        <td width="300px"></td>
-        <td>
-            <b>Bandar Lampung,
-                {{ date('d', strtotime($getListInvoice->tgl_cetak)) }}-{{ \App\Services\BulanRomawi::BulanIndo(date('m', strtotime($getListInvoice->tgl_cetak))) }}-{{ date('Y', strtotime($getListInvoice->tgl_cetak)) }}</b><br>
-            <b>Koord. Tagihan Perusahaan</b>
-            <br><br><br><br><br><br>
-            <b>(....................................................)</b>
-        </td>
-    </tr>
 </table>

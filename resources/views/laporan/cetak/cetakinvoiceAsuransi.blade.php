@@ -18,6 +18,9 @@
         .print {
             page-break-after: always;
         }
+        .print:last-child {
+            page-break-after: auto;
+        }
     }
 </style>
 
@@ -133,8 +136,10 @@
                 @include('laporan.component.cetak-invoice-asuransi.template-cetak5')
             @elseif ($template == 'template6')
                 @include('laporan.component.cetak-invoice-asuransi.template-cetak6')
-            @elseif ($template == 'template7' || $template == 'template8')
+            @elseif ($template == 'template7')
                 {{-- TERLAMPIR --}}
+            @elseif ($template == 'template8')
+                @include('laporan.component.cetak-invoice-asuransi.template-cetak8-lampiran')
             @endif
             {{-- //TEMPLATE --}}
             <table border="0px" width="1000px" class="mt-4">
@@ -205,10 +210,6 @@
         @elseif ($template == 'template7')
             <div class="print">
                 @include('laporan.component.cetak-invoice-asuransi.template-cetak7-lampiran')
-            </div>
-        @elseif ($template == 'template8')
-            <div class="print">
-                @include('laporan.component.cetak-invoice-asuransi.template-cetak8-lampiran')
             </div>
         @endif
     </div>
