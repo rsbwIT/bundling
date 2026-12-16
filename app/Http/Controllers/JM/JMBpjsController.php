@@ -102,7 +102,7 @@ class JMBpjsController extends Controller
         ['kode' => 'U26', 'nama' => 'Asyraf Vivaldi Wardoyo, dr', 'id_khanza' => 'D0000122'],
         ['kode' => 'SP28', 'nama' => 'Muhammad Nasrulloh, dr, SpOT', 'id_khanza' => 'D0000044'],
         ['kode' => 'OK6', 'nama' => 'Ndang', 'id_khanza' => '0521.01.0553'],
-        ['kode' => 'U13', 'nama' => 'Caesaria Sinta Zuya, dr', 'id_khanza' => 'D0000118'],
+        ['kode' => 'U13', 'nama' => 'Caesaria Sinta Zuya, dr', 'id_khanza' => 'D0000140'],
         ['kode' => 'SP29', 'nama' => 'Rahmilasari Mujitaba, dr, Sp.DV', 'id_khanza' => 'D0000114'],
         ['kode' => 'U14', 'nama' => 'Nona Fitria Tu, dr', 'id_khanza' => 'D0000048'],
         ['kode' => 'SP30', 'nama' => 'Nur Fahmi Fauziah, Drg', 'id_khanza' => 'D0000047'],
@@ -214,6 +214,8 @@ class JMBpjsController extends Controller
         ->join('poliklinik','reg_periksa.kd_poli','=','poliklinik.kd_poli')
         ->join('penjab','reg_periksa.kd_pj','=','penjab.kd_pj')
         ->where('reg_periksa.status_lanjut', 'Ralan')
+        ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
+        ->whereRaw("NOT ((LOWER(jns_perawatan.nm_perawatan) LIKE '%on call dokter jaga%' OR LOWER(jns_perawatan.nm_perawatan) LIKE '%on call service dokter jaga%') AND EXISTS (SELECT 1 FROM spesialis sp WHERE sp.kd_sps = dokter.kd_sps AND UPPER(TRIM(sp.nm_sps)) NOT LIKE '%UMUM%' AND TRIM(sp.nm_sps) != '-' AND TRIM(sp.nm_sps) != ''))")
         ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
         ->whereExists(function ($sub) use ($tanggl1, $tanggl2) {
             $sub->select(DB::raw(1))
@@ -272,6 +274,8 @@ class JMBpjsController extends Controller
         ->join('penjab','reg_periksa.kd_pj','=','penjab.kd_pj')
         ->join('petugas','rawat_jl_drpr.nip','=','petugas.nip')
         ->where('reg_periksa.status_lanjut', 'Ralan')
+        ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
+        ->whereRaw("NOT ((LOWER(jns_perawatan.nm_perawatan) LIKE '%on call dokter jaga%' OR LOWER(jns_perawatan.nm_perawatan) LIKE '%on call service dokter jaga%') AND EXISTS (SELECT 1 FROM spesialis sp WHERE sp.kd_sps = dokter.kd_sps AND UPPER(TRIM(sp.nm_sps)) NOT LIKE '%UMUM%' AND TRIM(sp.nm_sps) != '-' AND TRIM(sp.nm_sps) != ''))")
         ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
         ->whereExists(function ($sub) use ($tanggl1, $tanggl2) {
             $sub->select(DB::raw(1))
@@ -498,6 +502,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan_inap', 'rawat_inap_dr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
             ->join('dokter', 'rawat_inap_dr.kd_dokter', '=', 'dokter.kd_dokter')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
+            ->whereRaw("LOWER(jns_perawatan_inap.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
             ->whereExists(function ($sub) use ($tanggl1, $tanggl2) {
                 $sub->select(DB::raw(1))
@@ -530,6 +535,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan_inap', 'rawat_inap_drpr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
             ->join('dokter', 'rawat_inap_drpr.kd_dokter', '=', 'dokter.kd_dokter')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
+            ->whereRaw("LOWER(jns_perawatan_inap.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
             ->whereExists(function ($sub) use ($tanggl1, $tanggl2) {
                 $sub->select(DB::raw(1))
@@ -563,6 +569,7 @@ class JMBpjsController extends Controller
             ->join('dokter', 'rawat_jl_dr.kd_dokter', '=', 'dokter.kd_dokter')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ranap')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
             ->whereExists(function ($sub) use ($tanggl1, $tanggl2) {
                 $sub->select(DB::raw(1))
@@ -596,6 +603,7 @@ class JMBpjsController extends Controller
             ->join('dokter', 'rawat_jl_drpr.kd_dokter', '=', 'dokter.kd_dokter')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ranap')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
             ->whereExists(function ($sub) use ($tanggl1, $tanggl2) {
                 $sub->select(DB::raw(1))
@@ -1827,6 +1835,7 @@ class JMBpjsController extends Controller
         ->leftJoin('bayar_piutang', 'reg_periksa.no_rawat', '=', 'bayar_piutang.no_rawat')
         ->leftJoin('piutang_pasien', 'piutang_pasien.no_rawat', '=', 'reg_periksa.no_rawat')
         ->where('reg_periksa.status_lanjut', 'Ralan')
+        ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
         ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
         ->whereBetween('bayar_piutang.tgl_bayar', [$tanggl1, $tanggl2])
         ->where('piutang_pasien.status', 'Lunas')
@@ -1869,6 +1878,7 @@ class JMBpjsController extends Controller
         ->leftJoin('bayar_piutang', 'reg_periksa.no_rawat', '=', 'bayar_piutang.no_rawat')
         ->leftJoin('piutang_pasien', 'piutang_pasien.no_rawat', '=', 'reg_periksa.no_rawat')
         ->where('reg_periksa.status_lanjut', 'Ralan')
+        ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
         ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
         ->whereBetween('bayar_piutang.tgl_bayar', [$tanggl1, $tanggl2])
         ->where('piutang_pasien.status', 'Lunas')
@@ -1910,6 +1920,7 @@ class JMBpjsController extends Controller
         ->leftJoin('bayar_piutang', 'reg_periksa.no_rawat', '=', 'bayar_piutang.no_rawat')
         ->leftJoin('piutang_pasien', 'piutang_pasien.no_rawat', '=', 'reg_periksa.no_rawat')
         ->where('reg_periksa.status_lanjut', 'Ranap')
+        ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
         ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
         ->whereBetween('bayar_piutang.tgl_bayar', [$tanggl1, $tanggl2])
         ->where('piutang_pasien.status', 'Lunas')
@@ -1951,6 +1962,7 @@ class JMBpjsController extends Controller
         ->leftJoin('bayar_piutang', 'reg_periksa.no_rawat', '=', 'bayar_piutang.no_rawat')
         ->leftJoin('piutang_pasien', 'piutang_pasien.no_rawat', '=', 'reg_periksa.no_rawat')
         ->where('reg_periksa.status_lanjut', 'Ranap')
+        ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
         ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
         ->whereBetween('bayar_piutang.tgl_bayar', [$tanggl1, $tanggl2])
         ->where('piutang_pasien.status', 'Lunas')
@@ -1992,6 +2004,7 @@ class JMBpjsController extends Controller
         ->leftJoin('bayar_piutang', 'reg_periksa.no_rawat', '=', 'bayar_piutang.no_rawat')
         ->leftJoin('piutang_pasien', 'piutang_pasien.no_rawat', '=', 'reg_periksa.no_rawat')
         ->where('reg_periksa.status_lanjut', 'Ranap')
+        ->whereRaw("LOWER(jns_perawatan_inap.nm_perawatan) NOT LIKE '%treadmill%'")
         ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
         ->whereBetween('bayar_piutang.tgl_bayar', [$tanggl1, $tanggl2])
         ->where('piutang_pasien.status', 'Lunas')
@@ -2033,6 +2046,7 @@ class JMBpjsController extends Controller
         ->leftJoin('bayar_piutang', 'reg_periksa.no_rawat', '=', 'bayar_piutang.no_rawat')
         ->leftJoin('piutang_pasien', 'piutang_pasien.no_rawat', '=', 'reg_periksa.no_rawat')
         ->where('reg_periksa.status_lanjut', 'Ranap')
+        ->whereRaw("LOWER(jns_perawatan_inap.nm_perawatan) NOT LIKE '%treadmill%'")
         ->where(function($q) { $q->whereIn('penjab.kd_pj', ['BPJ', 'IAK', 'CKI'])->orWhere('penjab.png_jawab', 'like', '%COB%'); })
         ->whereBetween('bayar_piutang.tgl_bayar', [$tanggl1, $tanggl2])
         ->where('piutang_pasien.status', 'Lunas')
@@ -2692,6 +2706,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan', 'rawat_jl_dr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ralan')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where(DB::raw("CASE WHEN rawat_jl_dr.kd_jenis_prw = 'HD02-BPJ' THEN 'D0000033' WHEN rawat_jl_dr.kd_jenis_prw = 'HD04-BPJ' THEN 'D0000115' ELSE rawat_jl_dr.kd_dokter END"), $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q1);
@@ -2711,6 +2726,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan', 'rawat_jl_drpr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ralan')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where(DB::raw("CASE WHEN rawat_jl_drpr.kd_jenis_prw = 'HD02-BPJ' THEN 'D0000033' WHEN rawat_jl_drpr.kd_jenis_prw = 'HD04-BPJ' THEN 'D0000115' ELSE rawat_jl_drpr.kd_dokter END"), $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q2);
@@ -2726,6 +2742,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan_inap', 'rawat_inap_dr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where(DB::raw("CASE WHEN rawat_inap_dr.kd_jenis_prw = 'HD02-BPJ' THEN 'D0000033' WHEN rawat_inap_dr.kd_jenis_prw = 'HD04-BPJ' THEN 'D0000115' ELSE TRIM(rawat_inap_dr.kd_dokter) END"), trim($kdDokter))
+            ->whereRaw("LOWER(jns_perawatan_inap.nm_perawatan) NOT LIKE '%treadmill%'")
             ->when(!$isDokterUmum, function($q) { $q->where('jns_perawatan_inap.nm_perawatan', '!=', 'Pasang dan Lepas DC'); })
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q3);
@@ -2741,6 +2758,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan_inap', 'rawat_inap_drpr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where(DB::raw("CASE WHEN rawat_inap_drpr.kd_jenis_prw = 'HD02-BPJ' THEN 'D0000033' WHEN rawat_inap_drpr.kd_jenis_prw = 'HD04-BPJ' THEN 'D0000115' ELSE TRIM(rawat_inap_drpr.kd_dokter) END"), trim($kdDokter))
+            ->whereRaw("LOWER(jns_perawatan_inap.nm_perawatan) NOT LIKE '%treadmill%'")
             ->when(!$isDokterUmum, function($q) { $q->where('jns_perawatan_inap.nm_perawatan', '!=', 'Pasang dan Lepas DC'); })
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q4);
@@ -3191,6 +3209,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan', 'rawat_jl_pr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ralan')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where('rawat_jl_pr.nip', $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q10);
@@ -3204,6 +3223,7 @@ class JMBpjsController extends Controller
             ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
             ->join('jns_perawatan_inap', 'rawat_inap_pr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
+            ->whereRaw("LOWER(jns_perawatan_inap.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where('rawat_inap_pr.nip', $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q11);
@@ -3219,6 +3239,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan', 'rawat_jl_dr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ranap')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where(DB::raw("CASE WHEN rawat_jl_dr.kd_jenis_prw = 'HD02-BPJ' THEN 'D0000033' WHEN rawat_jl_dr.kd_jenis_prw = 'HD04-BPJ' THEN 'D0000115' ELSE TRIM(rawat_jl_dr.kd_dokter) END"), $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q12);
@@ -3234,6 +3255,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan', 'rawat_jl_drpr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ranap')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where(DB::raw("CASE WHEN rawat_jl_drpr.kd_jenis_prw = 'HD02-BPJ' THEN 'D0000033' WHEN rawat_jl_drpr.kd_jenis_prw = 'HD04-BPJ' THEN 'D0000115' ELSE TRIM(rawat_jl_drpr.kd_dokter) END"), $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q13);
@@ -3248,6 +3270,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan', 'rawat_jl_drpr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ralan')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where('rawat_jl_drpr.nip', $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q14);
@@ -3261,6 +3284,7 @@ class JMBpjsController extends Controller
             ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
             ->join('jns_perawatan_inap', 'rawat_inap_drpr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
+            ->whereRaw("LOWER(jns_perawatan_inap.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where('rawat_inap_drpr.nip', $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })->get();
         $details = $details->merge($q15);
@@ -3275,6 +3299,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan', 'rawat_jl_pr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ranap')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where('rawat_jl_pr.nip', $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })
             ->get();
@@ -3290,6 +3315,7 @@ class JMBpjsController extends Controller
             ->join('jns_perawatan', 'rawat_jl_drpr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('reg_periksa.status_lanjut', 'Ranap')
+            ->whereRaw("LOWER(jns_perawatan.nm_perawatan) NOT LIKE '%treadmill%'")
             ->where('rawat_jl_drpr.nip', $kdDokter)
             ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); })
             ->get();
@@ -4345,6 +4371,18 @@ class JMBpjsController extends Controller
             if ($kdDokter) {
                 $sps = $getDoctorSps($kdDokter);
                 $isSp = $sps !== '' && $sps !== 'UMUM' && $sps !== '-';
+                if ($isSp) {
+                    return true; // Dokter Spesialis => Excluded (0)
+                }
+            }
+            return false; // Dokter Umum => Tetap Dapat
+        }
+
+        // On Call Dokter Jaga => Dokter Spesialis TIDAK dapat (0), Dokter Umum tetap dapat
+        if (stripos($namaPerawatan, 'On Call Dokter Jaga') !== false || stripos($namaPerawatan, 'On Call Service Dokter Jaga') !== false) {
+            if ($kdDokter) {
+                $sps = $getDoctorSps($kdDokter);
+                $isSp = trim($sps) !== '' && trim($sps) !== '-' && stripos($sps, 'UMUM') === false;
                 if ($isSp) {
                     return true; // Dokter Spesialis => Excluded (0)
                 }

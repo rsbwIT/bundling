@@ -84,7 +84,7 @@ class JMAsuransiController extends Controller
         ['kode' => 'U26', 'nama' => 'Asyraf Vivaldi Wardoyo, dr', 'id_khanza' => 'D0000122'],
         ['kode' => 'SP28', 'nama' => 'Muhammad Nasrulloh, dr, SpOT', 'id_khanza' => 'D0000044'],
         ['kode' => 'OK6', 'nama' => 'Ndang', 'id_khanza' => '0521.01.0553'],
-        ['kode' => 'U13', 'nama' => 'Caesaria Sinta Zuya, dr', 'id_khanza' => 'D0000118'],
+        ['kode' => 'U13', 'nama' => 'Caesaria Sinta Zuya, dr', 'id_khanza' => 'D0000140'],
         ['kode' => 'SP29', 'nama' => 'Rahmilasari Mujitaba, dr, Sp.DV', 'id_khanza' => 'D0000114'],
         ['kode' => 'U14', 'nama' => 'Nona Fitria Tu, dr', 'id_khanza' => 'D0000048'],
         ['kode' => 'SP30', 'nama' => 'Nur Fahmi Fauziah, Drg', 'id_khanza' => 'D0000047'],
