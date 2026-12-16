@@ -38,14 +38,14 @@
                                 onclick="playSequentialSounds(['{{ $item->no_reg }}','{{ $item->kd_dokter }}','{{ $kd_ruang_poli }}'])"
                                 class="btn btn-sm btn-primary" role="button" aria-disabled="true"><i class="fas fa-bullhorn"></i> Panggil
                             </button> --}}
-                            <button
+                            <button type="button"
                                 wire:click="panggilLog(
-                            '{{ $item->nm_pasien }}',
-                            '{{ $kd_ruang_poli }}',
-                            '{{ $item->nm_poli }}',
-                            '{{ $item->no_reg }}',
-                            '{{ $kd_display }}')"
-                                class="btn btn-xs btn-primary" role="button" aria-disabled="true"><i
+                            '{{ addslashes($item->nm_pasien) }}',
+                            '{{ addslashes($kd_ruang_poli) }}',
+                            '{{ addslashes($item->nm_poli) }}',
+                            '{{ addslashes($item->no_reg) }}',
+                            '{{ addslashes($kd_display) }}')"
+                                class="btn btn-xs btn-primary" role="button"><i
                                     class="fas fa-bullhorn"></i> Panggil
                             </button>
                             <button

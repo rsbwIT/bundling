@@ -49,10 +49,12 @@ class Displaypoli extends Component
                     'jadwal.jam_mulai',
                     'bw_ruangpoli_dokter.kd_ruang_poli',
                     'pasien.nm_pasien',
+                    'poliklinik.nm_poli',
                     'reg_periksa.kd_pj')
                 ->join('bw_ruangpoli_dokter','reg_periksa.kd_dokter','=','bw_ruangpoli_dokter.kd_dokter')
                 ->join('jadwal','bw_ruangpoli_dokter.kd_dokter','=','jadwal.kd_dokter')
                 ->join('pasien','reg_periksa.no_rkm_medis','=','pasien.no_rkm_medis')
+                ->leftJoin('poliklinik','reg_periksa.kd_poli','=','poliklinik.kd_poli')
                 ->leftJoin('bw_log_antrian_poli', 'reg_periksa.no_rawat', '=', 'bw_log_antrian_poli.no_rawat')
                 ->where('reg_periksa.tgl_registrasi', date('Y-m-d'))
                 ->where('jadwal.hari_kerja', $hari)
