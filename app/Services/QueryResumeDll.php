@@ -72,7 +72,7 @@ class QueryResumeDll
             ->join('reg_periksa', 'reg_periksa.no_rawat', '=', 'bridging_sep.no_rawat')
             ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
             ->where('bridging_sep.no_rawat', '=', $noRawat)
-            ->where('bridging_sep.no_sep', '=', $noSep)
+            ->whereRaw('TRIM(bridging_sep.no_sep) = ?', [trim((string) $noSep)])
             ->first();
     }
 
