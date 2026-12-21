@@ -286,11 +286,12 @@ function downloadExcel() {
                 td.classList.add('date-cell');
                 td.setAttribute('style', (td.getAttribute('style') || '') + '; mso-number-format:"\\@"; text-align: center;');
             } 
-            // Tanda strip (-) nilai 0
+            // Tanda strip (-) nilai 0 -> ubah menjadi angka 0 agar bisa dirumuskan di Excel
             else if (text === '-') {
-                align = 'center';
-                td.classList.add('date-cell');
-                td.setAttribute('style', (td.getAttribute('style') || '') + '; mso-number-format:"\\@"; text-align: center;');
+                td.innerText = '0';
+                td.classList.add('num-cell');
+                align = 'right';
+                td.setAttribute('style', (td.getAttribute('style') || '') + '; mso-number-format:"\\#\\,\\#\\#0"; text-align: right;');
             } 
             // Format angka ribuan / nominal rupiah (hilangkan titik agar Excel membacanya sebagai angka murni dengan pemisah ribuan)
             else if (/^-?[\d\.]+$/.test(text) && text !== '') {
@@ -345,6 +346,43 @@ function downloadExcel() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 }
+
+// Intercept manual copy (Ctrl+C) pada tabel rekap agar '-' (nilai 0) disalin sebagai angka 0 ke Excel
+document.addEventListener('copy', function(e) {
+    let selection = window.getSelection();
+    if (!selection || !selection.rangeCount || selection.isCollapsed) return;
+
+    let range = selection.getRangeAt(0);
+    let container = range.commonAncestorContainer;
+    let table = (container.nodeType === 1 ? container : container.parentElement)?.closest('table.table-rekap');
+    if (!table) return;
+
+    let div = document.createElement('div');
+    div.appendChild(range.cloneContents());
+
+    let cells = div.querySelectorAll('td');
+    if (cells.length > 0) {
+        cells.forEach(cell => {
+            let text = cell.innerText.trim();
+            if (text === '-') {
+                cell.innerText = '0';
+                cell.setAttribute('style', (cell.getAttribute('style') || '') + '; mso-number-format:"\\#\\,\\#\\#0"; text-align: right;');
+            } else if (/^-?[\d\.]+$/.test(text) && text !== '') {
+                cell.innerText = text.replace(/\./g, '');
+                cell.setAttribute('style', (cell.getAttribute('style') || '') + '; mso-number-format:"\\#\\,\\#\\#0"; text-align: right;');
+            }
+        });
+
+        let rows = div.querySelectorAll('tr');
+        let plainText = rows.length > 0
+            ? Array.from(rows).map(tr => Array.from(tr.querySelectorAll('th, td')).map(c => c.innerText.trim()).join('\t')).join('\r\n')
+            : div.innerText;
+
+        e.clipboardData.setData('text/html', div.innerHTML);
+        e.clipboardData.setData('text/plain', plainText);
+        e.preventDefault();
+    }
+});
 </script>
 
 @endsection

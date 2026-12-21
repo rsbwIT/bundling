@@ -21,6 +21,7 @@ use App\Http\Controllers\Test\JasdokController;
 use App\Http\Controllers\JM\JMUmumController;
 use App\Http\Controllers\JM\JMBpjsController;
 use App\Http\Controllers\JM\JMAsuransiController;
+use App\Http\Controllers\JM\JMPiutangAsuransiController;
 // use App\Http\Controllers\JM\JmOkController;
 use App\Http\Controllers\Bpjs\ListPasienRalan;
 use App\Http\Controllers\Bpjs\ListPasienRanap;
@@ -207,6 +208,8 @@ Route::group(['middleware' => 'default'], function () {
         Route::get('/jm-bpjs/detail', [JMBpjsController::class, 'detail']);
         Route::get('/jm-asuransi', [JMAsuransiController::class, 'index']);
         Route::get('/jm-asuransi/detail', [JMAsuransiController::class, 'detail']);
+        Route::get('/jm-piutang-asuransi', [JMPiutangAsuransiController::class, 'index']);
+        Route::get('/jm-piutang-asuransi/detail', [JMPiutangAsuransiController::class, 'detail']);
         // Route::get('/jm-ok', [JmOkController::class, 'index']);
         Route::get('/test-delte', [TestController::class, 'TestDelete']);
         Route::get('/test-cari', [TestController::class, 'TestCari']);

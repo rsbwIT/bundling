@@ -864,7 +864,7 @@
                         </li> --}}
 
                         {{-- MENU KEUANGAN --}}
-                        @if(\App\Helpers\AksesHelper::cekAny(['/laporan-pengeluaran-harian', '/returObat', '/pembayaran-ralan', '/cari-piutang-ralan', '/cari-piutang-ranap', '/cari-bayar-piutang', '/bayar-piutang-khanza', '/cari-cob-bayar-piutang', '/cob-harian', '/piutang-harian', '/cari-bayar-umum', '/bayar-piutang-karyawan', '/invoice-asuransi', '/pasien-terdaftar', '/ralan-dokter', '/ralan-paramedis', '/ralan-dokter-paramedis', '/operasi-and-vk', '/operasi-and-vk-kso', '/ranap-dokter', '/ranap-paramedis', '/ranap-dokter-paramedis', '/periksa-radiologi', '/periksalabpa', '/jm-asuransi', '/ralan-dokter2', '/ralan-paramedis2', '/ralan-dokter-paramedis2', '/ranap-dokter4', '/ranap-paramedis2', '/ranap-dokter-paramedis2', '/periksa-radiologi2', '/operasi-and-vk1', '/periksalabpabulanan', '/jm-bpjs', '/ralan-dokter-umum', '/ralan-paramedis-umum', '/ralan-dokter-paramedis-umum', '/operasi-and-vk-umum', '/ranap-dokter-umum', '/ranap-paramedis-umum', '/ranap-dokter-paramedis-umum', '/periksa-radiologi-umum', '/periksalabpaumum', '/jm-umum', '/ralan-dokter-bpjs', '/ralan-paramedis-bpjs', '/ralan-dokter-paramedis-bpjs', '/ranap-dokter-bpjs', '/ranap-paramedis-bpjs', '/ranap-dokter-paramedis-bpjs', '/periksa-radiologi-bpjs', '/operasi-and-vk-bpjs', '/periksalabpabpjs', '/lab-pk']))
+                        @if(\App\Helpers\AksesHelper::cekAny(['/laporan-pengeluaran-harian', '/returObat', '/pembayaran-ralan', '/cari-piutang-ralan', '/cari-piutang-ranap', '/cari-bayar-piutang', '/bayar-piutang-khanza', '/cari-cob-bayar-piutang', '/cob-harian', '/piutang-harian', '/cari-bayar-umum', '/bayar-piutang-karyawan', '/invoice-asuransi', '/pasien-terdaftar', '/ralan-dokter', '/ralan-paramedis', '/ralan-dokter-paramedis', '/operasi-and-vk', '/operasi-and-vk-kso', '/ranap-dokter', '/ranap-paramedis', '/ranap-dokter-paramedis', '/periksa-radiologi', '/periksalabpa', '/jm-asuransi', '/jm-piutang-asuransi', '/ralan-dokter2', '/ralan-paramedis2', '/ralan-dokter-paramedis2', '/ranap-dokter4', '/ranap-paramedis2', '/ranap-dokter-paramedis2', '/periksa-radiologi2', '/operasi-and-vk1', '/periksalabpabulanan', '/jm-bpjs', '/ralan-dokter-umum', '/ralan-paramedis-umum', '/ralan-dokter-paramedis-umum', '/operasi-and-vk-umum', '/ranap-dokter-umum', '/ranap-paramedis-umum', '/ranap-dokter-paramedis-umum', '/periksa-radiologi-umum', '/periksalabpaumum', '/jm-umum', '/ralan-dokter-bpjs', '/ralan-paramedis-bpjs', '/ralan-dokter-paramedis-bpjs', '/ranap-dokter-bpjs', '/ranap-paramedis-bpjs', '/ranap-dokter-paramedis-bpjs', '/periksa-radiologi-bpjs', '/operasi-and-vk-bpjs', '/periksalabpabpjs', '/lab-pk']))
                         <li class="nav-header user-panel"></li>
                         <li class="nav-header">Transaksi</li>
                         @endif
@@ -989,7 +989,7 @@
                         </li>
 @endif
                         {{-- MENU DETAIL TINDAKAN --}}
-@if(\App\Helpers\AksesHelper::cekAny(['/ralan-dokter', '/ralan-paramedis', '/ralan-dokter-paramedis', '/operasi-and-vk', '/operasi-and-vk-kso', '/ranap-dokter', '/ranap-paramedis', '/ranap-dokter-paramedis', '/periksa-radiologi', '/periksalabpa', '/jm-asuransi']))
+@if(\App\Helpers\AksesHelper::cekAny(['/ralan-dokter', '/ralan-paramedis', '/ralan-dokter-paramedis', '/operasi-and-vk', '/operasi-and-vk-kso', '/ranap-dokter', '/ranap-paramedis', '/ranap-dokter-paramedis', '/periksa-radiologi', '/periksalabpa', '/jm-asuransi', '/jm-piutang-asuransi']))
                         <li class="nav-item">{{-- menu-open --}}
                             <a href="#" class="nav-link">{{-- active --}}
                                 <i class="nav-icon fas fa-hospital-user"></i>
@@ -1067,6 +1067,15 @@
                                         <i class="fas fa-hand-holding-usd nav-icon text-success"></i>
                                         <p>
                                             JM Medis (Asuransi)
+                                        </p>
+                                    </a>
+                                </li>
+                            <li class="nav-item">
+                                    <a href="{{ url('/jm-piutang-asuransi') }}" class="nav-link" target="_blank">
+                                        <i class="fas fa-file-invoice-dollar nav-icon text-info"></i>
+                                        <p>
+                                            JM Piutang Asuransi Murni
+                                            <span class="badge badge-info right">NEW</span>
                                         </p>
                                     </a>
                                 </li>
