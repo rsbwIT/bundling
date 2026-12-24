@@ -72,18 +72,23 @@
                         }
                     }
 
-                    $hd = 0;
-                    $obat = (float) ($item->getReturObat ? $item->getReturObat->sum('totalbiaya') : 0);
+                    $totalObatNet = (float) ($item->getObat ? $item->getObat->sum('totalbiaya') : 0)
+                                  + (float) ($item->getReturObat ? $item->getReturObat->sum('totalbiaya') : 0);
+                    $hasHdItem = false;
                     foreach (($item->getObat ?? []) as $oRow) {
                         $nm = strtolower($oRow->nm_perawatan ?? '');
-                        $biaya = (float) ($oRow->totalbiaya ?? 0);
-                        if ($biaya == 0) continue;
-
-                        if (str_contains($nm, 'alkes habis pakai') || str_contains($nm, 'hemodialisa')) {
-                            $hd += $biaya;
-                        } else {
-                            $obat += $biaya;
+                        if (str_contains($nm, 'hemodialisa')) {
+                            $hasHdItem = true;
+                            break;
                         }
+                    }
+
+                    if ($hasHdItem && $totalObatNet >= 730204) {
+                        $hd = 730204;
+                        $obat = $totalObatNet - $hd;
+                    } else {
+                        $hd = 0;
+                        $obat = $totalObatNet;
                     }
 
                     $labRo = (float) ($item->getLaborat ? $item->getLaborat->sum('totalbiaya') : 0)
