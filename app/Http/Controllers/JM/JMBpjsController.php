@@ -672,7 +672,18 @@ class JMBpjsController extends Controller
                 }
             }
 
-
+            // Pasien operasi (tgl_bayar >= 2026-12-24) dikecualikan dari filter jeda kamar > 1 hari agar konsultasi pra-operasi tetap dibayar
+            if (!empty($multiStayStarts)) {
+                $opMultiRawats = DB::table('operasi')
+                    ->join('bayar_piutang', 'operasi.no_rawat', '=', 'bayar_piutang.no_rawat')
+                    ->whereIn('operasi.no_rawat', array_keys($multiStayStarts))
+                    ->where('bayar_piutang.tgl_bayar', '>=', '2026-12-24')
+                    ->distinct()
+                    ->pluck('operasi.no_rawat');
+                foreach ($opMultiRawats as $opNr) {
+                    unset($multiStayStarts[$opNr]);
+                }
+            }
 
             $operatedDocs = DB::table('operasi')
                 ->whereIn('operasi.no_rawat', $noRawats)
@@ -1810,7 +1821,7 @@ class JMBpjsController extends Controller
             'petugas.nama as nm_petugas',
             DB::raw("SUM(CASE WHEN jns_perawatan.nm_perawatan NOT LIKE '%jasa operator hd%' THEN rawat_jl_pr.tarif_tindakanpr ELSE 0 END) as total_ralan"),
             DB::raw("COUNT(DISTINCT CONCAT(rawat_jl_pr.no_rawat, rawat_jl_pr.kd_jenis_prw, rawat_jl_pr.jam_rawat)) as jml_tindakan"),
-            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan.nm_perawatan LIKE '%jasa operator hd%' THEN CONCAT(rawat_jl_pr.no_rawat, rawat_jl_pr.kd_jenis_prw, rawat_jl_pr.jam_rawat) END) as jml_tindakan_hd_ralan"),
+            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan.nm_perawatan LIKE '%jasa operator hd%' AND NOT (rawat_jl_pr.nip IN ('09964020055', '9964020055') AND bayar_piutang.tgl_bayar >= '2026-12-24') THEN CONCAT(rawat_jl_pr.no_rawat, rawat_jl_pr.kd_jenis_prw, rawat_jl_pr.jam_rawat) END) as jml_tindakan_hd_ralan"),
             DB::raw("0 as jml_tindakan_hd_ranap")
         )
         ->join('reg_periksa', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
@@ -1852,7 +1863,7 @@ class JMBpjsController extends Controller
             'petugas.nama as nm_petugas',
             DB::raw("SUM(CASE WHEN jns_perawatan.nm_perawatan NOT LIKE '%jasa operator hd%' THEN rawat_jl_drpr.tarif_tindakanpr ELSE 0 END) as total_ralan"),
             DB::raw("COUNT(DISTINCT CONCAT(rawat_jl_drpr.no_rawat, rawat_jl_drpr.kd_jenis_prw, rawat_jl_drpr.jam_rawat)) as jml_tindakan"),
-            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan.nm_perawatan LIKE '%jasa operator hd%' THEN CONCAT(rawat_jl_drpr.no_rawat, rawat_jl_drpr.kd_jenis_prw, rawat_jl_drpr.jam_rawat) END) as jml_tindakan_hd_ralan"),
+            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan.nm_perawatan LIKE '%jasa operator hd%' AND NOT (rawat_jl_drpr.nip IN ('09964020055', '9964020055') AND bayar_piutang.tgl_bayar >= '2026-12-24') THEN CONCAT(rawat_jl_drpr.no_rawat, rawat_jl_drpr.kd_jenis_prw, rawat_jl_drpr.jam_rawat) END) as jml_tindakan_hd_ralan"),
             DB::raw("0 as jml_tindakan_hd_ranap")
         )
         ->join('reg_periksa', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
@@ -1894,7 +1905,7 @@ class JMBpjsController extends Controller
             DB::raw("SUM(CASE WHEN jns_perawatan.nm_perawatan NOT LIKE '%jasa operator hd%' THEN rawat_jl_pr.tarif_tindakanpr ELSE 0 END) as total_ranap"),
             DB::raw("COUNT(DISTINCT CONCAT(rawat_jl_pr.no_rawat, rawat_jl_pr.kd_jenis_prw, rawat_jl_pr.jam_rawat)) as jml_tindakan"),
             DB::raw("0 as jml_tindakan_hd_ralan"),
-            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan.nm_perawatan LIKE '%jasa operator hd%' THEN CONCAT(rawat_jl_pr.no_rawat, rawat_jl_pr.kd_jenis_prw, rawat_jl_pr.jam_rawat) END) as jml_tindakan_hd_ranap")
+            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan.nm_perawatan LIKE '%jasa operator hd%' AND NOT (rawat_jl_pr.nip IN ('09964020055', '9964020055') AND bayar_piutang.tgl_bayar >= '2026-12-24') THEN CONCAT(rawat_jl_pr.no_rawat, rawat_jl_pr.kd_jenis_prw, rawat_jl_pr.jam_rawat) END) as jml_tindakan_hd_ranap")
         )
         ->join('reg_periksa', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
         ->join('rawat_jl_pr', 'rawat_jl_pr.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -1936,7 +1947,7 @@ class JMBpjsController extends Controller
             DB::raw("SUM(CASE WHEN jns_perawatan.nm_perawatan NOT LIKE '%jasa operator hd%' THEN rawat_jl_drpr.tarif_tindakanpr ELSE 0 END) as total_ranap"),
             DB::raw("COUNT(DISTINCT CONCAT(rawat_jl_drpr.no_rawat, rawat_jl_drpr.kd_jenis_prw, rawat_jl_drpr.jam_rawat)) as jml_tindakan"),
             DB::raw("0 as jml_tindakan_hd_ralan"),
-            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan.nm_perawatan LIKE '%jasa operator hd%' THEN CONCAT(rawat_jl_drpr.no_rawat, rawat_jl_drpr.kd_jenis_prw, rawat_jl_drpr.jam_rawat) END) as jml_tindakan_hd_ranap")
+            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan.nm_perawatan LIKE '%jasa operator hd%' AND NOT (rawat_jl_drpr.nip IN ('09964020055', '9964020055') AND bayar_piutang.tgl_bayar >= '2026-12-24') THEN CONCAT(rawat_jl_drpr.no_rawat, rawat_jl_drpr.kd_jenis_prw, rawat_jl_drpr.jam_rawat) END) as jml_tindakan_hd_ranap")
         )
         ->join('reg_periksa', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
         ->join('rawat_jl_drpr', 'rawat_jl_drpr.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -1978,7 +1989,7 @@ class JMBpjsController extends Controller
             DB::raw("SUM(CASE WHEN jns_perawatan_inap.nm_perawatan NOT LIKE '%jasa operator hd%' THEN rawat_inap_pr.tarif_tindakanpr ELSE 0 END) as total_ranap"),
             DB::raw("COUNT(DISTINCT CONCAT(rawat_inap_pr.no_rawat, rawat_inap_pr.kd_jenis_prw, rawat_inap_pr.jam_rawat)) as jml_tindakan"),
             DB::raw("0 as jml_tindakan_hd_ralan"),
-            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan_inap.nm_perawatan LIKE '%jasa operator hd%' THEN CONCAT(rawat_inap_pr.no_rawat, rawat_inap_pr.kd_jenis_prw, rawat_inap_pr.jam_rawat) END) as jml_tindakan_hd_ranap")
+            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan_inap.nm_perawatan LIKE '%jasa operator hd%' AND NOT (rawat_inap_pr.nip IN ('09964020055', '9964020055') AND bayar_piutang.tgl_bayar >= '2026-12-24') THEN CONCAT(rawat_inap_pr.no_rawat, rawat_inap_pr.kd_jenis_prw, rawat_inap_pr.jam_rawat) END) as jml_tindakan_hd_ranap")
         )
         ->join('reg_periksa', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
         ->join('rawat_inap_pr', 'rawat_inap_pr.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -2020,7 +2031,7 @@ class JMBpjsController extends Controller
             DB::raw("SUM(CASE WHEN jns_perawatan_inap.nm_perawatan NOT LIKE '%jasa operator hd%' THEN rawat_inap_drpr.tarif_tindakanpr ELSE 0 END) as total_ranap"),
             DB::raw("COUNT(DISTINCT CONCAT(rawat_inap_drpr.no_rawat, rawat_inap_drpr.kd_jenis_prw, rawat_inap_drpr.jam_rawat)) as jml_tindakan"),
             DB::raw("0 as jml_tindakan_hd_ralan"),
-            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan_inap.nm_perawatan LIKE '%jasa operator hd%' THEN CONCAT(rawat_inap_drpr.no_rawat, rawat_inap_drpr.kd_jenis_prw, rawat_inap_drpr.jam_rawat) END) as jml_tindakan_hd_ranap")
+            DB::raw("COUNT(DISTINCT CASE WHEN jns_perawatan_inap.nm_perawatan LIKE '%jasa operator hd%' AND NOT (rawat_inap_drpr.nip IN ('09964020055', '9964020055') AND bayar_piutang.tgl_bayar >= '2026-12-24') THEN CONCAT(rawat_inap_drpr.no_rawat, rawat_inap_drpr.kd_jenis_prw, rawat_inap_drpr.jam_rawat) END) as jml_tindakan_hd_ranap")
         )
         ->join('reg_periksa', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
         ->join('rawat_inap_drpr', 'rawat_inap_drpr.no_rawat', '=', 'reg_periksa.no_rawat')
@@ -2587,6 +2598,41 @@ class JMBpjsController extends Controller
                     $targetPetugas->total_ralan += $tambahanRalan;
                     $targetPetugas->total_ranap += $tambahanRanap;
                     $targetPetugas->grand_total += $tambahan;
+                }
+            }
+        }
+
+        // Rumus Baru Pembagian Jasa Operator HD per Nov 2026 (Patokan Nurmalasari / 0597010062)
+        $hdMalaRows = $semuaData->filter(function($row) {
+            return in_array(trim($row->kd_dokter), ['0597010062', '597010062']);
+        });
+        $malaRalan = $hdMalaRows->sum('jml_tindakan_hd_ralan');
+        $malaRanap = $hdMalaRows->sum('jml_tindakan_hd_ranap');
+        if (($malaRalan + $malaRanap) > 0) {
+            $pembagianHDBaru = [
+                'HD8'  => 6000, // HD Mala (Nurmalasari)
+                'HD11' => 2700, // HD Ria (Choiriah)
+                'HD13' => 2100, // HD Sabtina
+                'HD3'  => 2000, // HD Danu
+                'HD12' => 2000, // HD Ronal
+                'HD14' => 2000, // HD Sumo
+                'HD15' => 1700, // HD Sutriyanti
+                'HD6'  => 1700, // HD Lili
+                'HD16' => 1700, // HD Vina
+                'HD18' => 1700, // HD Sayu Putu
+                'HD9'  => 450,  // HD Ade Supriatna
+                'HD10' => 1200, // HD Yopi
+            ];
+
+            foreach ($pembagianHDBaru as $kodeTarget => $nilai) {
+                $targetPetugas = $mappedTemplate->firstWhere('kode_template', $kodeTarget);
+                if ($targetPetugas) {
+                    $tambahanRalan = $nilai * $malaRalan;
+                    $tambahanRanap = $nilai * $malaRanap;
+
+                    $targetPetugas->total_ralan += $tambahanRalan;
+                    $targetPetugas->total_ranap += $tambahanRanap;
+                    $targetPetugas->grand_total += ($tambahanRalan + $tambahanRanap);
                 }
             }
         }
@@ -3337,6 +3383,19 @@ class JMBpjsController extends Controller
                 }
             }
 
+            // Pasien operasi (tgl_bayar >= 2026-12-24) dikecualikan dari filter jeda kamar > 1 hari agar konsultasi pra-operasi tetap dibayar
+            if (!empty($multiStayStarts)) {
+                $opMultiRawats = DB::table('operasi')
+                    ->join('bayar_piutang', 'operasi.no_rawat', '=', 'bayar_piutang.no_rawat')
+                    ->whereIn('operasi.no_rawat', array_keys($multiStayStarts))
+                    ->where('bayar_piutang.tgl_bayar', '>=', '2026-12-24')
+                    ->distinct()
+                    ->pluck('operasi.no_rawat');
+                foreach ($opMultiRawats as $opNr) {
+                    unset($multiStayStarts[$opNr]);
+                }
+            }
+
             if (!empty($multiStayStarts)) {
                 $details = $details->map(function($item) use ($multiStayStarts, $isSp) {
                     if ($item->status === 'Ranap' && isset($multiStayStarts[$item->no_rawat]) && isset($item->tgl_perawatan)) {
@@ -3644,8 +3703,9 @@ class JMBpjsController extends Controller
                 }
 
                 $internalProcessedDetail = [];
+                $jasaPeriksaSpRalanProcessed = [];
 
-                $details->transform(function ($item) use ($validVisits, $claims, $kdDokter, $surgeryDoctors, $operators, &$processedNoRawats, &$jagaIgdProcessedDetail, &$intubasiProcessedDetail, &$internalProcessedDetail, $isSp, $dpjpDoctors, $firstJagaIgdDocs, $hdRealDoctors, $anestesiDocsMap) {
+                $details->transform(function ($item) use ($validVisits, $claims, $kdDokter, $surgeryDoctors, $operators, &$processedNoRawats, &$jagaIgdProcessedDetail, &$intubasiProcessedDetail, &$internalProcessedDetail, &$jasaPeriksaSpRalanProcessed, $isSp, $dpjpDoctors, $firstJagaIgdDocs, $hdRealDoctors, $anestesiDocsMap) {
                     $isVisite = stripos($item->nm_perawatan, 'visite') !== false && stripos($item->nm_perawatan, 'visite hd') === false;
                     $isKonsultasi = stripos($item->nm_perawatan, 'konsultasi') !== false;
                     $isSpirometri = stripos($item->nm_perawatan, 'spirometri') !== false;
@@ -3677,6 +3737,15 @@ class JMBpjsController extends Controller
                             $item->tarif = 0;
                         } else {
                             $internalProcessedDetail[$item->no_rawat] = true;
+                        }
+                    }
+
+                    // Jasa Periksa Dokter Spesialis di Ralan: hanya 1x per no_rawat per dokter
+                    if ($item->status === 'Ralan' && $isJasaPeriksaSp) {
+                        if (isset($jasaPeriksaSpRalanProcessed[$item->no_rawat])) {
+                            $item->tarif = 0;
+                        } else {
+                            $jasaPeriksaSpRalanProcessed[$item->no_rawat] = true;
                         }
                     }
 
@@ -3886,14 +3955,24 @@ class JMBpjsController extends Controller
                 }
 
                 $internalProcessedDetail2 = [];
+                $jasaPeriksaSpRalanProcessed2 = [];
 
-                $details->transform(function ($item) use ($kdDokter, $surgeryDoctors, $operators, $dpjpDoctors, $firstJagaIgdDocs, $firstJasaPeriksaUmumRjDocs, &$jagaIgdProcessedDetail, &$internalProcessedDetail2, $hdRealDoctors, $anestesiDocsMap) {
+                $details->transform(function ($item) use ($kdDokter, $surgeryDoctors, $operators, $dpjpDoctors, $firstJagaIgdDocs, $firstJasaPeriksaUmumRjDocs, &$jagaIgdProcessedDetail, &$internalProcessedDetail2, &$jasaPeriksaSpRalanProcessed2, $hdRealDoctors, $anestesiDocsMap) {
                     $isVisite = stripos($item->nm_perawatan, 'visite') !== false && stripos($item->nm_perawatan, 'visite hd') === false;
                     $isKonsultasi = stripos($item->nm_perawatan, 'konsultasi') !== false;
                     $isEcho = stripos($item->nm_perawatan, 'echo') !== false;
                     $isJasaDokterJaga = stripos($item->nm_perawatan, 'Jasa Periksa Dokter Jaga') !== false;
                     $isJasaPeriksaSp = stripos($item->nm_perawatan, 'Jasa Periksa Dokter Spesialis') !== false;
                     $isPoolItem = ($isVisite || $isKonsultasi) && stripos($item->nm_perawatan, 'Punksi') === false;
+
+                    // Jasa Periksa Dokter Spesialis di Ralan: hanya 1x per no_rawat per dokter
+                    if ($item->status === 'Ralan' && $isJasaPeriksaSp) {
+                        if (isset($jasaPeriksaSpRalanProcessed2[$item->no_rawat])) {
+                            $item->tarif = 0;
+                        } else {
+                            $jasaPeriksaSpRalanProcessed2[$item->no_rawat] = true;
+                        }
+                    }
 
                     if ($isJasaDokterJaga) {
                         if (isset($firstJagaIgdDocs[$item->no_rawat]) && trim($firstJagaIgdDocs[$item->no_rawat]) !== trim($kdDokter)) {
@@ -4035,6 +4114,14 @@ class JMBpjsController extends Controller
             $nilai = $pembagianHD[$kodeTemplate];
             
             $hdKusNip = '09964020055';
+            $beforeCutoffFilter = function($q) {
+                $q->whereNotExists(function($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('bayar_piutang as bp2')
+                        ->whereColumn('bp2.no_rawat', 'reg_periksa.no_rawat')
+                        ->where('bp2.tgl_bayar', '>=', '2026-12-24');
+                });
+            };
             
             $q1 = DB::table('rawat_jl_pr')
                 ->select('rawat_jl_pr.no_rawat', 'pasien.nm_pasien', 'penjab.png_jawab as penjamin', 'rawat_jl_pr.tgl_perawatan as tgl_perawatan', DB::raw("'Ralan' as status"))
@@ -4044,6 +4131,7 @@ class JMBpjsController extends Controller
                 ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
                 ->where('rawat_jl_pr.nip', $hdKusNip)
                 ->where('jns_perawatan.nm_perawatan', 'like', '%jasa operator hd%')
+                ->where($beforeCutoffFilter)
                 ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); });
 
             $q2 = DB::table('rawat_jl_drpr')
@@ -4054,6 +4142,7 @@ class JMBpjsController extends Controller
                 ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
                 ->where('rawat_jl_drpr.nip', $hdKusNip)
                 ->where('jns_perawatan.nm_perawatan', 'like', '%jasa operator hd%')
+                ->where($beforeCutoffFilter)
                 ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); });
 
             $q3 = DB::table('rawat_inap_pr')
@@ -4064,6 +4153,7 @@ class JMBpjsController extends Controller
                 ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
                 ->where('rawat_inap_pr.nip', $hdKusNip)
                 ->where('jns_perawatan_inap.nm_perawatan', 'like', '%jasa operator hd%')
+                ->where($beforeCutoffFilter)
                 ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); });
 
             $q4 = DB::table('rawat_inap_drpr')
@@ -4074,6 +4164,7 @@ class JMBpjsController extends Controller
                 ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
                 ->where('rawat_inap_drpr.nip', $hdKusNip)
                 ->where('jns_perawatan_inap.nm_perawatan', 'like', '%jasa operator hd%')
+                ->where($beforeCutoffFilter)
                 ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); });
 
             $hdItemsList = $q1->unionAll($q2)->unionAll($q3)->unionAll($q4)->get();
@@ -4088,6 +4179,84 @@ class JMBpjsController extends Controller
                         'nm_perawatan' => 'Pembagian Jasa Operator HD (Redistribusi)',
                         'tarif' => $nilai,
                         'sumber' => 'Redistribusi Jasa HD',
+                        'status' => $hdItem->status
+                    ]);
+                }
+            }
+        }
+
+        // Rumus Baru Pembagian Jasa Operator HD per Nov 2026 (Patokan Nurmalasari / 0597010062)
+        $pembagianHDBaru = [
+            'HD8'  => 6000, // HD Mala (Nurmalasari)
+            'HD11' => 2700, // HD Ria (Choiriah)
+            'HD13' => 2100, // HD Sabtina
+            'HD3'  => 2000, // HD Danu
+            'HD12' => 2000, // HD Ronal
+            'HD14' => 2000, // HD Sumo
+            'HD15' => 1700, // HD Sutriyanti
+            'HD6'  => 1700, // HD Lili
+            'HD16' => 1700, // HD Vina
+            'HD18' => 1700, // HD Sayu Putu
+            'HD9'  => 450,  // HD Ade
+            'HD10' => 1200, // HD Yopi
+        ];
+
+        if (isset($pembagianHDBaru[$kodeTemplate])) {
+            $nilaiBaru = $pembagianHDBaru[$kodeTemplate];
+            $hdMalaNips = ['0597010062', '597010062'];
+
+            $q1b = DB::table('rawat_jl_pr')
+                ->select('rawat_jl_pr.no_rawat', 'pasien.nm_pasien', 'penjab.png_jawab as penjamin', 'rawat_jl_pr.tgl_perawatan as tgl_perawatan', 'reg_periksa.status_lanjut as status')
+                ->join('reg_periksa', 'rawat_jl_pr.no_rawat', '=', 'reg_periksa.no_rawat')
+                ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
+                ->join('jns_perawatan', 'rawat_jl_pr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
+                ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
+                ->whereIn('rawat_jl_pr.nip', $hdMalaNips)
+                ->where('jns_perawatan.nm_perawatan', 'like', '%jasa operator hd%')
+                ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); });
+
+            $q2b = DB::table('rawat_jl_drpr')
+                ->select('rawat_jl_drpr.no_rawat', 'pasien.nm_pasien', 'penjab.png_jawab as penjamin', 'rawat_jl_drpr.tgl_perawatan as tgl_perawatan', 'reg_periksa.status_lanjut as status')
+                ->join('reg_periksa', 'rawat_jl_drpr.no_rawat', '=', 'reg_periksa.no_rawat')
+                ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
+                ->join('jns_perawatan', 'rawat_jl_drpr.kd_jenis_prw', '=', 'jns_perawatan.kd_jenis_prw')
+                ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
+                ->whereIn('rawat_jl_drpr.nip', $hdMalaNips)
+                ->where('jns_perawatan.nm_perawatan', 'like', '%jasa operator hd%')
+                ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); });
+
+            $q3b = DB::table('rawat_inap_pr')
+                ->select('rawat_inap_pr.no_rawat', 'pasien.nm_pasien', 'penjab.png_jawab as penjamin', 'rawat_inap_pr.tgl_perawatan as tgl_perawatan', DB::raw("'Ranap' as status"))
+                ->join('reg_periksa', 'rawat_inap_pr.no_rawat', '=', 'reg_periksa.no_rawat')
+                ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
+                ->join('jns_perawatan_inap', 'rawat_inap_pr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
+                ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
+                ->whereIn('rawat_inap_pr.nip', $hdMalaNips)
+                ->where('jns_perawatan_inap.nm_perawatan', 'like', '%jasa operator hd%')
+                ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); });
+
+            $q4b = DB::table('rawat_inap_drpr')
+                ->select('rawat_inap_drpr.no_rawat', 'pasien.nm_pasien', 'penjab.png_jawab as penjamin', 'rawat_inap_drpr.tgl_perawatan as tgl_perawatan', DB::raw("'Ranap' as status"))
+                ->join('reg_periksa', 'rawat_inap_drpr.no_rawat', '=', 'reg_periksa.no_rawat')
+                ->join('pasien', 'reg_periksa.no_rkm_medis', '=', 'pasien.no_rkm_medis')
+                ->join('jns_perawatan_inap', 'rawat_inap_drpr.kd_jenis_prw', '=', 'jns_perawatan_inap.kd_jenis_prw')
+                ->join('penjab', 'reg_periksa.kd_pj', '=', 'penjab.kd_pj')
+                ->whereIn('rawat_inap_drpr.nip', $hdMalaNips)
+                ->where('jns_perawatan_inap.nm_perawatan', 'like', '%jasa operator hd%')
+                ->where(function($q) use ($penjaminFilter) { $penjaminFilter($q); });
+
+            $hdItemsBaru = $q1b->unionAll($q2b)->unionAll($q3b)->unionAll($q4b)->get();
+
+            if ($nilaiBaru > 0) {
+                foreach ($hdItemsBaru as $hdItem) {
+                    $details->push((object) [
+                        'no_rawat' => $hdItem->no_rawat,
+                        'nm_pasien' => $hdItem->nm_pasien,
+                        'penjamin' => $hdItem->penjamin,
+                        'tgl_perawatan' => $hdItem->tgl_perawatan,
+                        'nm_perawatan' => 'Pembagian Jasa Operator HD (Redistribusi Baru)',
+                        'tarif' => $nilaiBaru,
+                        'sumber' => 'Redistribusi Jasa HD (Baru)',
                         'status' => $hdItem->status
                     ]);
                 }
@@ -4328,8 +4497,15 @@ class JMBpjsController extends Controller
             return true; // Non-spesialis / default => Excluded
         }
 
-        // Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan => aturan Ranap ditangani kondisional (dapat 50.000 jika tidak ada Jasa Periksa Dokter Jaga Ranap, 0 jika sudah ada)
+        // Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan => Dokter Spesialis TIDAK dapat (0); Dokter Umum tetap dapat (di Ranap ditangani kondisional)
         if (stripos($namaPerawatan, 'Jasa Periksa Dokter Umum / IGD BPJS Rawat Jalan') !== false) {
+            if ($kdDokter) {
+                $sps = $getDoctorSps($kdDokter);
+                $isSp = trim($sps) !== '' && trim($sps) !== '-' && stripos($sps, 'UMUM') === false;
+                if ($isSp) {
+                    return true; // Dokter Spesialis => Excluded (0)
+                }
+            }
             return false;
         }
 
