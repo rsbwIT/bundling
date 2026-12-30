@@ -34,6 +34,7 @@ use App\Http\Controllers\Bpjs\ListPasienRalan2;
 use App\Http\Controllers\Regperiksa\Listpasien;
 use App\Http\Controllers\Lab\BridgingalatlatLis;
 use App\Http\Controllers\Lab\MappingLisController;
+use App\Http\Controllers\Lab\CekTemplateLabController;
 use App\Http\Controllers\AntrianPoli\AntrianPoli;
 use App\Http\Controllers\Farmasi\BundlingFarmasi;
 use App\Http\Controllers\Laporan\CobBayarPiutang;
@@ -848,6 +849,8 @@ Route::group(['middleware' => 'default'], function () {
 
         // 🔹 Laporan Operasi
         Route::get('/laporan-operasi', [\App\Http\Controllers\RM\LaporanOperasiController::class, 'index'])->name('rm.laporan-operasi');
+        Route::get('/rm/pasien-baru-tahunan', [\App\Http\Controllers\RM\PasienBaruTahunanController::class, 'index'])->name('rm.pasien-baru-tahunan');
+        Route::get('/rm/pasien-baru-tahunan/export-excel', [\App\Http\Controllers\RM\PasienBaruTahunanController::class, 'exportExcel'])->name('rm.pasien-baru-tahunan.export-excel');
 
         // 🔹 Persetujuan / Penolakan Tindakan
         Route::get('/persetujuan-penolakan-tindakan', [\App\Http\Controllers\RM\PersetujuanPenolakanTindakanController::class, 'index'])->name('rm.persetujuan-penolakan-tindakan');
@@ -923,6 +926,8 @@ Route::group(['middleware' => 'default'], function () {
         Route::post('/mapping-lis/store', [MappingLisController::class, 'store'])->name('lab.mapping-lis.store');
         Route::post('/mapping-lis/update', [MappingLisController::class, 'update'])->name('lab.mapping-lis.update');
         Route::delete('/mapping-lis/{id}', [MappingLisController::class, 'destroy'])->name('lab.mapping-lis.destroy');
+        Route::get('/cek-template-lab', [CekTemplateLabController::class, 'index'])->name('lab.cek-template-lab');
+        Route::get('/cek-template-lab/export-excel', [CekTemplateLabController::class, 'exportExcel'])->name('lab.cek-template-lab.export-excel');
 
         // PKPA
         Route::get('/monitoring-pkpa', [MonitoringPkpaController::class, 'index'])->name('pkpa.monitoring');

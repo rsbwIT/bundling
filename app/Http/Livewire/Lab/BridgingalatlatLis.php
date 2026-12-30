@@ -234,7 +234,7 @@ class BridgingalatlatLis extends Component
             $item['id_template'] = $khanza->id_template ?? '-';
             $item['kd_jenis_prw'] = $khanza->kd_jenis_prw ?? '-';
             $item['tgl_periksa'] = Carbon::parse($this->detailDataLis['response']['sampel']['acc_date'])->format('Y-m-d') ?? '-';
-            $item['jam'] = Carbon::parse($this->detailDataLis['response']['sampel']['acc_date'])->format('h:m:s') ?? '-';
+            $item['jam'] = Carbon::parse($this->detailDataLis['response']['sampel']['acc_date'])->format('H:i:s') ?? '-';
             $item['bagian_rs'] =  $khanza ? $khanza->bagian_rs : 0;
             $item['bhp'] = $khanza ? $khanza->bhp : 0;
             $item['bagian_perujuk'] = $khanza ? $khanza->bagian_perujuk : 0;
@@ -278,7 +278,7 @@ class BridgingalatlatLis extends Component
             $item['nip'] = $this->set_nip_petugas == '' ? '-' : $this->set_nip_petugas;;
             $item['nm_perawatan'] = $khanza->nm_perawatan ?? '-';
             $item['tgl_periksa'] = Carbon::parse($this->detailDataLis['response']['sampel']['acc_date'])->format('Y-m-d') ?? '-';
-            $item['jam'] = Carbon::parse($this->detailDataLis['response']['sampel']['acc_date'])->format('h:m:s') ?? '-';
+            $item['jam'] = Carbon::parse($this->detailDataLis['response']['sampel']['acc_date'])->format('H:i:s') ?? '-';
             $item['dokter_perujuk'] = $this->getDatakhanza[$key]['kd_dr_perujuk'] ?? '-';
             $item['bagian_rs'] = $khanza ? $khanza->bagian_rs : 0;
             $item['bhp'] = $khanza ? $khanza->bhp : 0;

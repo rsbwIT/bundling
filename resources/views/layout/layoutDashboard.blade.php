@@ -845,6 +845,12 @@
                                 <p>Mapping LIS</p>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a href="{{ url('/cek-template-lab') }}" class="nav-link">
+                                <i class="nav-icon fas fa-flask text-primary"></i>
+                                <p>Cek Template Lab</p>
+                            </a>
+                        </li>
                         
                         {{-- MENU PANTAU UGD --}}
                         <li class="nav-item">
@@ -1780,6 +1786,12 @@
                                     <a href="{{ url('laporan-operasi') }}" class="nav-link" target="_blank">
                                         <i class="fas fa-procedures nav-icon text-danger"></i>
                                         <p>Laporan Operasi</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ url('rm/pasien-baru-tahunan') }}" class="nav-link" target="_blank">
+                                        <i class="fas fa-user-plus nav-icon text-success"></i>
+                                        <p>Pasien Baru (Tahunan)</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
